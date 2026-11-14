@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Appen er en innloggingsbeskyttet klient-app som henter alt fra Supabase i nettleseren,
+  // så Cache Components (server-forhåndsrendring av data) er ikke i bruk.
   turbopack: {
     rules: {
       "*.css": {

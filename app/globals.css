@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Designspråk: rolig, tidløst og eksklusivt.
+ * Elfenben og varm stein som bakgrunn, nesten-sort blekk, antikk bronse som aksent
+ * og dyp oliven for det som er bekreftet. Serif (Cormorant) for overskrifter, Jost for tekst.
+ * Navnene (terra, olive, sun …) er beholdt fra før så alle sidene får de nye fargene.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: #f5f1ea;
+  --color-paper: #fcfaf6;
+  --color-ink: #1d1b18;
+  --color-muted: #7b7268;
+  --color-line: #e3dbcd;
+  --color-terra: #8b6a42;
+  --color-terra-dark: #6c5131;
+  --color-olive: #4d5a3b;
+  --color-sea: #34505a;
+  --color-sun: #b48f55;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-serif: var(--font-display), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+h1, h2, .serif {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  /* Cormorant har lav x-høyde; dette gir samme visuelle størrelse som vanlig tekst ved samme px. */
+  font-size-adjust: 0.47;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-terra) 25%, transparent);
+}
+
+@layer components {
+  .card {
+    @apply rounded-md border border-line bg-paper p-5 shadow-[0_1px_2px_rgba(29,27,24,0.03),0_8px_24px_-12px_rgba(29,27,24,0.08)];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-ink/15 bg-transparent px-5 py-2.5 text-[12px] font-medium tracking-[0.14em] text-ink uppercase transition-colors duration-200 hover:border-ink/40 hover:bg-ink/[0.03] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-ink bg-ink text-paper hover:border-terra-dark hover:bg-terra-dark;
+  }
+  .btn-small {
+    @apply px-3 py-1.5 text-[11px] tracking-[0.12em];
+  }
+  .input {
+    @apply w-full rounded-sm border border-line bg-paper px-3 py-2.5 text-base text-ink transition-colors outline-none placeholder:text-muted/60 focus:border-terra focus:ring-1 focus:ring-terra/30;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-transparent px-2.5 py-0.5 text-xs text-muted;
+  }
+  .eyebrow {
+    @apply text-[11px] font-medium tracking-[0.2em] text-terra uppercase;
+  }
+}
+
+/* Leaflet-kartet: rolige popup-er i samme stil som resten */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-cream);
+}
+/* Dempet, varm kartstil oppå standardkartet fra OpenStreetMap */
+.leaflet-tile-pane {
+  filter: grayscale(0.85) sepia(0.18) contrast(0.92) brightness(1.04);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 4px;
+  box-shadow: 0 10px 30px -10px rgba(29, 27, 24, 0.35);
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--color-muted);
+}
+.house-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 4px 12px rgba(29, 27, 24, 0.35);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  transition: transform 0.15s ease;
+}
+.house-pin.is-chosen {
+  background: var(--color-olive);
+}
+.house-pin.is-active {
+  background: var(--color-terra);
+  transform: scale(1.18);
 }
