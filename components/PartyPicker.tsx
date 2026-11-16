@@ -68,7 +68,7 @@ export default function PartyPicker({
               ))}
             </select>
             {host && tooSmall && (
-              <p className="mt-2 text-sm text-terra-dark">
+              <p className="mt-2 text-sm text-[#8a4b00]">
                 {host.name} har oppgitt {describeParty(host)}. Du telles med uansett, men be gjerne {host.name.split(" ")[0]} oppdatere antallet under Min profil.
               </p>
             )}
@@ -103,14 +103,14 @@ function Option({
           onSelect();
         }
       }}
-      className={`relative cursor-pointer rounded-sm border py-3.5 pr-4 pl-11 text-left transition-colors outline-none focus-visible:ring-1 focus-visible:ring-terra ${
-        checked ? "border-ink bg-paper" : "border-line hover:border-ink/30"
+      className={`relative cursor-pointer rounded-sm border py-3.5 pr-4 pl-11 text-left transition-[border-color,background-color,box-shadow] duration-150 outline-none ${
+        checked ? "border-terra bg-paper ring-1 ring-terra" : "border-black/10 bg-paper/70 hover:border-black/20"
       } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
     >
       <span
-        className={`absolute top-4 left-4 flex h-4 w-4 items-center justify-center rounded-full border ${checked ? "border-ink" : "border-muted/50"}`}
+        className={`absolute top-4 left-4 flex h-[18px] w-[18px] items-center justify-center rounded-full transition-colors duration-150 ${checked ? "bg-terra" : "border-[1.5px] border-black/25"}`}
       >
-        {checked && <span className="h-2 w-2 rounded-full bg-ink" />}
+        {checked && <span className="h-[7px] w-[7px] rounded-full bg-white" />}
       </span>
       {children}
     </div>
@@ -122,14 +122,14 @@ function Stepper({ label, value, min, onChange }: { label: string; value: number
   return (
     <div>
       <span className="label">{label}</span>
-      <div className="flex items-center rounded-sm border border-line bg-paper">
-        <button type="button" aria-label={`Færre ${label.toLowerCase()}`} className="h-10 w-10 text-lg text-muted hover:text-ink" onClick={() => set(value - 1)}>
+      <div className="flex items-center rounded-sm bg-black/[0.05]">
+        <button type="button" aria-label={`Færre ${label.toLowerCase()}`} className="h-11 w-11 rounded-sm text-xl text-terra transition-[transform,opacity] duration-100 active:scale-90 active:opacity-60 disabled:text-muted/40" disabled={value <= min} onClick={() => set(value - 1)}>
           −
         </button>
-        <span className="flex-1 text-center tabular-nums" aria-live="polite">
+        <span className="flex-1 text-center text-[17px] font-medium tabular-nums" aria-live="polite">
           {value}
         </span>
-        <button type="button" aria-label={`Flere ${label.toLowerCase()}`} className="h-10 w-10 text-lg text-muted hover:text-ink" onClick={() => set(value + 1)}>
+        <button type="button" aria-label={`Flere ${label.toLowerCase()}`} className="h-11 w-11 rounded-sm text-xl text-terra transition-[transform,opacity] duration-100 active:scale-90 active:opacity-60 disabled:text-muted/40" disabled={value >= 20} onClick={() => set(value + 1)}>
           +
         </button>
       </div>

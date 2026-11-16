@@ -1,95 +1,314 @@
 @import "tailwindcss";
 
 /*
- * Designspråk: rolig, tidløst og eksklusivt.
- * Elfenben og varm stein som bakgrunn, nesten-sort blekk, antikk bronse som aksent
- * og dyp oliven for det som er bekreftet. Serif (Cormorant) for overskrifter, Jost for tekst.
+ * Designspråk: Apples prinsipper – klarhet, tilbakeholdenhet og dybde.
+ * Innholdet ligger på rolige, hvite flater; navigasjon og kontroller flyter over
+ * innholdet i «liquid glass» (gjennomskinnelig, uskarp, med lysende kant).
+ * Systemfonten (SF Pro på Apple-enheter), én blå aksentfarge, grønt for det som er bestemt.
  * Navnene (terra, olive, sun …) er beholdt fra før så alle sidene får de nye fargene.
  */
 @theme inline {
-  --color-cream: #f5f1ea;
-  --color-paper: #fcfaf6;
-  --color-ink: #1d1b18;
-  --color-muted: #7b7268;
-  --color-line: #e3dbcd;
-  --color-terra: #8b6a42;
-  --color-terra-dark: #6c5131;
-  --color-olive: #4d5a3b;
-  --color-sea: #34505a;
-  --color-sun: #b48f55;
-  --font-sans: var(--font-body), system-ui, sans-serif;
-  --font-serif: var(--font-display), Georgia, serif;
+  --color-cream: #f5f5f7;
+  --color-paper: #ffffff;
+  --color-ink: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-line: #e5e5ea;
+  --color-terra: #0071e3;
+  --color-terra-dark: #0058b8;
+  --color-olive: #248a3d;
+  --color-sea: #5856d6;
+  --color-sun: #ff9f0a;
+  --color-danger: #d70015;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", var(--font-body), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", var(--font-body), "Helvetica Neue", Arial, sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --ease-spring: cubic-bezier(0.32, 1.25, 0.5, 1);
+  --ease-out-quick: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root {
   color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
+  position: relative;
   background: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-weight: 400;
-  letter-spacing: 0.005em;
+  letter-spacing: -0.012em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-h1, h2, .serif {
+/* Myk, varm middelhavsglød bak alt – gir glasset noe å bryte lyset i. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 12% 8%, rgb(255 196 150 / 0.38), transparent 70%),
+    radial-gradient(38% 32% at 92% 4%, rgb(140 200 255 / 0.4), transparent 70%),
+    radial-gradient(45% 40% at 85% 95%, rgb(190 170 255 / 0.22), transparent 70%),
+    radial-gradient(40% 35% at 5% 90%, rgb(120 220 200 / 0.18), transparent 70%);
+}
+
+h1, h2, h3, .serif {
   font-family: var(--font-serif);
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  /* Cormorant har lav x-høyde; dette gir samme visuelle størrelse som vanlig tekst ved samme px. */
-  font-size-adjust: 0.47;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+h2, h3 {
+  font-weight: 600;
+  letter-spacing: -0.018em;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-terra) 25%, transparent);
+  background: color-mix(in srgb, var(--color-terra) 22%, transparent);
+}
+
+/* Raske, presise trykk: ingen 300 ms-forsinkelse, ingen grå blink på iOS. */
+a, button, select, label, summary, [role="radio"], [role="button"] {
+  touch-action: manipulation;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-terra);
+}
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-terra) 55%, transparent);
+  outline-offset: 2px;
 }
 
 @layer components {
   .card {
-    @apply rounded-md border border-line bg-paper p-5 shadow-[0_1px_2px_rgba(29,27,24,0.03),0_8px_24px_-12px_rgba(29,27,24,0.08)];
+    @apply rounded-md border border-black/[0.04] bg-paper p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_6px_24px_-8px_rgba(0,0,0,0.08)] md:p-6;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-ink/15 bg-transparent px-5 py-2.5 text-[12px] font-medium tracking-[0.14em] text-ink uppercase transition-colors duration-200 hover:border-ink/40 hover:bg-ink/[0.03] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-black/[0.055] px-5 py-2.5 text-[15px] font-medium tracking-[-0.01em] text-ink select-none;
+    transition:
+      transform 160ms var(--ease-spring),
+      background-color 160ms var(--ease-out-quick),
+      opacity 160ms var(--ease-out-quick);
+  }
+  .btn:hover:not(:disabled) {
+    @apply bg-black/[0.08];
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.96);
+    transition-duration: 60ms;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-45;
   }
   .btn-primary {
-    @apply border-ink bg-ink text-paper hover:border-terra-dark hover:bg-terra-dark;
+    @apply bg-terra text-white;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply bg-terra-dark;
   }
   .btn-small {
-    @apply px-3 py-1.5 text-[11px] tracking-[0.12em];
+    @apply min-h-8 px-3.5 py-1.5 text-[13px];
   }
   .input {
-    @apply w-full rounded-sm border border-line bg-paper px-3 py-2.5 text-base text-ink transition-colors outline-none placeholder:text-muted/60 focus:border-terra focus:ring-1 focus:ring-terra/30;
+    @apply w-full rounded-sm border border-black/[0.1] bg-paper px-3.5 py-2.5 text-[16px] text-ink outline-none placeholder:text-muted/70;
+    transition:
+      border-color 140ms var(--ease-out-quick),
+      box-shadow 140ms var(--ease-out-quick);
+  }
+  .input:focus {
+    @apply border-terra ring-4 ring-terra/15;
   }
   .label {
-    @apply mb-1.5 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase;
+    @apply mb-1.5 block text-[13px] font-medium text-muted;
   }
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full border border-line bg-transparent px-2.5 py-0.5 text-xs text-muted;
+    @apply inline-flex items-center gap-1 rounded-full border border-transparent bg-black/[0.05] px-2.5 py-0.5 text-[12px] font-medium text-muted;
   }
   .eyebrow {
-    @apply text-[11px] font-medium tracking-[0.2em] text-terra uppercase;
+    @apply text-[13px] font-semibold tracking-[-0.005em] text-[#bf4800];
+  }
+
+  /*
+   * Liquid glass: gjennomskinnelig materiale som gjør bakgrunnen uskarp og mettet,
+   * med en lysende kant (spekulært lys) og myk skygge. Kun for navigasjon og kontroller
+   * som flyter over innholdet – aldri for selve innholdet.
+   */
+  .glass {
+    position: relative;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.48));
+    -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.03);
+    backdrop-filter: blur(22px) saturate(185%) brightness(1.03);
+    box-shadow:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.95),
+      inset 0 -1px 1px rgb(255 255 255 / 0.35),
+      inset 0 0 12px rgb(255 255 255 / 0.25),
+      0 0 0 0.5px rgb(0 0 0 / 0.07),
+      0 10px 30px -8px rgb(0 0 0 / 0.16),
+      0 2px 6px rgb(0 0 0 / 0.05);
+  }
+  /* Lysende kant som fanger lyset skrått ovenfra, som på ekte glass. */
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      140deg,
+      rgb(255 255 255 / 0.95),
+      rgb(255 255 255 / 0.15) 32%,
+      rgb(255 255 255 / 0) 55%,
+      rgb(255 255 255 / 0.55) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  /* Tykkere glass for paneler og ark (mer lesbar tekst) */
+  .glass-thick {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.68));
+    -webkit-backdrop-filter: blur(30px) saturate(190%);
+    backdrop-filter: blur(30px) saturate(190%);
+  }
+  /* Det valgte elementet i en glasslinje: en liten «dråpe» glass inni glasset. */
+  .glass-pill {
+    background: rgb(255 255 255 / 0.75);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 1),
+      0 0 0 0.5px rgb(0 0 0 / 0.05),
+      0 2px 8px -2px rgb(0 0 0 / 0.14);
+  }
+
+  /* Segmentert kontroll i iOS-stil */
+  .segmented {
+    @apply inline-flex rounded-sm bg-black/[0.06] p-0.5;
+  }
+  .segmented > button {
+    @apply rounded-[8px] px-3.5 py-1.5 text-[13px] font-medium text-ink/70;
+    transition:
+      background-color 160ms var(--ease-out-quick),
+      box-shadow 160ms var(--ease-out-quick),
+      color 160ms var(--ease-out-quick);
+  }
+  .segmented > button[aria-pressed="true"] {
+    @apply bg-paper text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)];
+  }
+
+  /* Trykkbare flater (kort, rader) gir en liten, rask respons. */
+  .pressable {
+    transition: transform 180ms var(--ease-spring);
+  }
+  .pressable:active {
+    transform: scale(0.985);
+    transition-duration: 60ms;
   }
 }
 
-/* Leaflet-kartet: rolige popup-er i samme stil som resten */
+/* Innhold som kommer inn: kort, myk og rask. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.animate-enter {
+  animation: enter 260ms var(--ease-out-quick) backwards;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+.animate-pop {
+  animation: pop-in 240ms var(--ease-spring) backwards;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.animate-fade {
+  animation: fade-in 180ms var(--ease-out-quick) backwards;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-thick {
+    background: rgb(250 250 252 / 0.97);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Leaflet-kartet: popup-er og knapper i glass */
 .leaflet-container {
   font-family: var(--font-sans);
-  background: var(--color-cream);
+  background: #eef0f2;
 }
-/* Dempet, varm kartstil oppå standardkartet fra OpenStreetMap */
 .leaflet-tile-pane {
-  filter: grayscale(0.85) sepia(0.18) contrast(0.92) brightness(1.04);
+  filter: saturate(0.75) contrast(0.95) brightness(1.03);
 }
 .leaflet-popup-content-wrapper {
-  border-radius: 4px;
-  box-shadow: 0 10px 30px -10px rgba(29, 27, 24, 0.35);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 14px 36px -10px rgb(0 0 0 / 0.3);
+}
+.leaflet-popup-tip {
+  background: rgb(255 255 255 / 0.82);
 }
 .leaflet-popup-content {
   margin: 12px 14px;
 }
 .leaflet-container a.leaflet-popup-close-button {
   color: var(--color-muted);
+  top: 6px;
+  right: 6px;
+}
+.leaflet-bar {
+  border: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 6px 18px -6px rgb(0 0 0 / 0.25) !important;
+}
+.leaflet-bar a {
+  background: rgb(255 255 255 / 0.78) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  color: var(--color-ink) !important;
+  border-bottom-color: rgb(0 0 0 / 0.08) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
 }
 .house-pin {
   display: flex;
@@ -99,18 +318,18 @@ h1, h2, .serif {
   height: 30px;
   border-radius: 9999px;
   background: var(--color-ink);
-  color: var(--color-paper);
-  border: 2px solid var(--color-paper);
-  box-shadow: 0 4px 12px rgba(29, 27, 24, 0.35);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
   font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 500;
-  transition: transform 0.15s ease;
+  font-weight: 600;
+  transition: transform 180ms var(--ease-spring), background-color 160ms ease;
 }
 .house-pin.is-chosen {
   background: var(--color-olive);
 }
 .house-pin.is-active {
   background: var(--color-terra);
-  transform: scale(1.18);
+  transform: scale(1.2);
 }

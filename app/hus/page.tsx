@@ -16,7 +16,7 @@ import type { MapHouse } from "@/components/HouseMap";
 
 const HouseMap = dynamic(() => import("@/components/HouseMap"), {
   ssr: false,
-  loading: () => <div className="h-[380px] animate-pulse rounded-md border border-line bg-line/30 md:h-[460px]" />,
+  loading: () => <div className="h-[380px] animate-pulse rounded-md bg-black/[0.04] md:h-[460px]" />,
 });
 
 type Sort = "stjerner" | "score" | "pris" | "nyeste";
@@ -108,21 +108,34 @@ export default function HusPage() {
   });
   const offMap = list.filter((item) => !coords(item.house));
 
+  // Stemmer og poeng vises med en gang (optimistisk); hentes på nytt bare om lagringen feiler.
   async function rate(houseId: string, stars: number) {
     setError(null);
+    ratings.setRows((prev) => [
+      ...prev.filter((r) => !(r.user_id === userId && r.house_id === houseId)),
+      ...(stars ? [{ user_id: userId, house_id: houseId, stars }] : []),
+    ]);
     const { error } = stars
       ? await supabase.from("house_ratings").upsert({ user_id: userId, house_id: houseId, stars })
       : await supabase.from("house_ratings").delete().eq("user_id", userId).eq("house_id", houseId);
-    if (error) setError("Kunne ikke lagre stemmen: " + error.message);
-    ratings.reload();
+    if (error) {
+      setError("Kunne ikke lagre stemmen: " + error.message);
+      ratings.reload();
+    }
   }
 
   async function setScore(houseId: string, criterionId: string, score: number) {
+    scores.setRows((prev) => [
+      ...prev.filter((x) => !(x.house_id === houseId && x.criterion_id === criterionId)),
+      ...(score ? [{ house_id: houseId, criterion_id: criterionId, score }] : []),
+    ]);
     const { error } = score
       ? await supabase.from("house_criteria_scores").upsert({ house_id: houseId, criterion_id: criterionId, score })
       : await supabase.from("house_criteria_scores").delete().eq("house_id", houseId).eq("criterion_id", criterionId);
-    if (error) setError(error.message);
-    scores.reload();
+    if (error) {
+      setError(error.message);
+      scores.reload();
+    }
   }
 
   async function remove(h: House) {
@@ -163,9 +176,9 @@ export default function HusPage() {
           <div className="p-5 md:p-8">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                {settings.chosen_house === h.id && <span className="chip mb-2 border-olive bg-olive text-paper">Endelig valg</span>}
+                {settings.chosen_house === h.id && <span className="chip mb-2 bg-olive text-white">Endelig valg</span>}
                 <p className="eyebrow">{h.location || "Sted ikke oppgitt"}</p>
-                <h1 className="mt-1 text-4xl leading-tight md:text-5xl">{h.name}</h1>
+                <h1 className="mt-1 text-[32px] leading-tight md:text-[44px]">{h.name}</h1>
                 <Proposer name={nameOf(h.created_by)} when={h.created_at} />
               </div>
               {canEdit && (
@@ -176,7 +189,7 @@ export default function HusPage() {
               )}
             </div>
             <Facts item={current} budgetMin={budgetMin} />
-            {h.description && <p className="mt-5 max-w-3xl text-[15px] leading-relaxed whitespace-pre-wrap text-ink/85">{h.description}</p>}
+            {h.description && <p className="mt-5 max-w-3xl text-[17px] leading-relaxed whitespace-pre-wrap text-ink/85">{h.description}</p>}
             {link && (
               <a href={link} target="_blank" rel="noopener noreferrer" className="btn mt-5">
                 Se annonsen ↗
@@ -195,7 +208,7 @@ export default function HusPage() {
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="card">
-            <h2 className="text-2xl">Din stemme</h2>
+            <h2 className="text-[22px]">Din stemme</h2>
             <div className="mt-2 flex items-center gap-3">
               {locked ? <Stars value={current.mine} size="text-3xl" /> : <Stars value={current.mine} onChange={(v) => rate(h.id, v)} size="text-3xl" />}
               {locked && <span className="text-sm text-muted">Avstemningen er låst</span>}
@@ -212,7 +225,7 @@ export default function HusPage() {
           </div>
 
           <div className="card">
-            <h2 className="text-2xl">Hvor godt treffer huset?</h2>
+            <h2 className="text-[22px]">Hvor godt treffer huset?</h2>
             <p className="mt-1 mb-3 text-sm text-muted">
               Felles vurdering fra 1 (dårlig) til 5 (veldig bra) per kriterium. Sammen med det gruppen vektlegger gir dette
               gruppescoren{current.score != null && <> – nå <b className="font-medium text-olive">{current.score} %</b></>}.
@@ -229,7 +242,7 @@ export default function HusPage() {
                           key={n}
                           onClick={() => setScore(h.id, c.id, n === s ? 0 : n)}
                           aria-label={`${c.name}: ${n}`}
-                          className={`h-7 w-7 rounded-sm border text-xs font-medium transition-colors ${n <= s ? "border-olive bg-olive text-paper" : "border-line bg-paper text-muted hover:border-olive/50"}`}
+                          className={`h-8 w-8 rounded-full text-xs font-semibold transition-[background-color,color,transform] duration-150 active:scale-90 ${n <= s ? "bg-olive text-white" : "bg-black/[0.05] text-muted hover:bg-black/[0.09]"}`}
                         >
                           {n}
                         </button>
@@ -243,7 +256,7 @@ export default function HusPage() {
         </div>
 
         <div className="card mt-4">
-          <h2 className="mb-3 text-2xl">Kommentarer</h2>
+          <h2 className="mb-3 text-[22px]">Kommentarer</h2>
           <CommentThread houseId={h.id} placeholder={`Hva synes du om ${h.name}?`} />
         </div>
       </>
@@ -295,31 +308,31 @@ export default function HusPage() {
           return (
             <article
               key={h.id}
-              className="card group flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-[0_16px_40px_-20px_rgba(29,27,24,0.35)]"
+              className="card group flex flex-col overflow-hidden p-0 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(0,0,0,0.04),0_20px_40px_-16px_rgba(0,0,0,0.22)]"
               onMouseEnter={() => setHovered(h.id)}
               onMouseLeave={() => setHovered(null)}
             >
-              <button onClick={() => setSelected(h.id)} className="text-left">
+              <button onClick={() => setSelected(h.id)} className="pressable text-left">
                 <div className="relative overflow-hidden">
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={img} alt="" referrerPolicy="no-referrer" className="h-48 w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                    <img src={img} alt="" referrerPolicy="no-referrer" className="h-48 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
                   ) : (
-                    <div className="flex h-48 items-center justify-center bg-line/40 font-serif text-3xl text-muted italic">Villa</div>
+                    <div className="flex h-48 items-center justify-center bg-gradient-to-br from-[#ffe7d1] to-[#d9ecff] text-[28px] font-semibold tracking-[-0.03em] text-ink/40">Villa</div>
                   )}
-                  <span className={`absolute top-3 left-3 flex h-8 w-8 items-center justify-center rounded-full border-2 border-paper text-xs font-medium text-paper shadow ${settings.chosen_house === h.id ? "bg-olive" : "bg-ink"}`}>
+                  <span className={`absolute top-3 left-3 flex h-8 w-8 items-center justify-center glass rounded-full text-[13px] font-semibold ${settings.chosen_house === h.id ? "text-olive" : "text-ink"}`}>
                     {i + 1}
                   </span>
                 </div>
                 <div className="px-5 pt-4">
-                  {settings.chosen_house === h.id && <span className="chip mb-2 border-olive bg-olive text-paper">Endelig valg</span>}
+                  {settings.chosen_house === h.id && <span className="chip mb-2 bg-olive text-white">Endelig valg</span>}
                   <p className="eyebrow">{h.location || "Sted ikke oppgitt"}</p>
-                  <h2 className="mt-1 text-2xl leading-snug">{h.name}</h2>
+                  <h2 className="mt-0.5 text-[21px] leading-snug">{h.name}</h2>
                   <Proposer name={nameOf(h.created_by)} />
                   <Facts item={item} budgetMin={budgetMin} compact />
                 </div>
               </button>
-              <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-5 py-3">
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-black/[0.06] px-5 py-3">
                 <div>
                   <p className="label mb-0.5">Din stemme</p>
                   {locked ? <Stars value={item.mine} /> : <Stars value={item.mine} onChange={(v) => rate(h.id, v)} />}
@@ -343,13 +356,13 @@ export default function HusPage() {
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
-  return <p className="mb-5 border-l-2 border-sun bg-sun/10 px-4 py-2.5 text-sm">{children}</p>;
+  return <p className="mb-5 rounded-sm bg-sun/[0.14] px-4 py-2.5 text-sm text-[#8a4b00]">{children}</p>;
 }
 
 function Proposer({ name, when }: { name: string; when?: string }) {
   return (
     <p className="mt-2 flex items-center gap-2 text-sm text-muted">
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink/[0.06] text-[11px] font-medium text-ink">
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-b from-[#a5a5ab] to-[#86868b] text-[12px] font-semibold text-white">
         {name.slice(0, 1).toUpperCase()}
       </span>
       <span>
@@ -376,7 +389,7 @@ function Facts({ item, budgetMin, compact }: { item: Item; budgetMin: number | n
         item.perPerson <= budgetMin ? (
           <span className="chip border-olive/40 bg-olive/10 text-olive">Innenfor alles budsjett</span>
         ) : (
-          <span className="chip border-terra/40 bg-terra/10 text-terra-dark">Over budsjettet til noen</span>
+          <span className="chip bg-sun/[0.16] text-[#8a4b00]">Over budsjettet til noen</span>
         )
       )}
     </div>

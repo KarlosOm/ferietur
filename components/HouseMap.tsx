@@ -119,7 +119,7 @@ export default function HouseMap({
     [],
   );
 
-  return <div ref={el} className={`relative isolate z-0 w-full overflow-hidden rounded-md border border-line ${className}`} />;
+  return <div ref={el} className={`relative isolate z-0 w-full overflow-hidden rounded-md shadow-[0_0_0_0.5px_rgba(0,0,0,0.08),0_6px_24px_-8px_rgba(0,0,0,0.12)] ${className}`} />;
 }
 
 function popup(h: MapHouse, onSelect?: (id: string) => void): HTMLElement {
@@ -131,12 +131,12 @@ function popup(h: MapHouse, onSelect?: (id: string) => void): HTMLElement {
     img.src = h.image;
     img.alt = "";
     img.referrerPolicy = "no-referrer";
-    img.style.cssText = "width:100%;height:96px;object-fit:cover;border-radius:2px;margin-bottom:8px";
+    img.style.cssText = "width:100%;height:96px;object-fit:cover;border-radius:10px;margin-bottom:8px";
     root.appendChild(img);
   }
   const title = document.createElement("div");
   title.textContent = h.name;
-  title.style.cssText = "font-family:var(--font-serif);font-size-adjust:0.47;font-size:17px;font-weight:600;line-height:1.2";
+  title.style.cssText = "font-family:var(--font-serif);font-size:16px;font-weight:600;letter-spacing:-0.015em;line-height:1.25";
   root.appendChild(title);
   const meta = document.createElement("div");
   meta.textContent = [h.location, h.price].filter(Boolean).join(" · ");
@@ -144,13 +144,14 @@ function popup(h: MapHouse, onSelect?: (id: string) => void): HTMLElement {
   root.appendChild(meta);
   const by = document.createElement("div");
   by.textContent = `Foreslått av ${h.proposer}`;
-  by.style.cssText = "font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-terra);margin-top:8px";
+  by.style.cssText = "font-size:12px;font-weight:500;color:#bf4800;margin-top:8px";
   root.appendChild(by);
   if (onSelect) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = "Se huset →";
-    btn.style.cssText = "margin-top:10px;font-size:12px;font-weight:500;color:var(--color-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0";
+
+    btn.style.cssText = "margin-top:10px;width:100%;font-size:14px;font-weight:500;color:#fff;background:var(--color-terra);border:0;border-radius:9999px;padding:8px 12px;cursor:pointer";
+    btn.textContent = "Se huset";
     btn.onclick = () => onSelect(h.id);
     root.appendChild(btn);
   }

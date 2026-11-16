@@ -11,9 +11,9 @@ import { useRows } from "@/lib/useRows";
 
 const NEXT: Record<string, Status | null> = { none: "kan", kan: "helst", helst: "ikke", ikke: null };
 const STYLE: Record<Status, string> = {
-  kan: "bg-olive/25 border-olive/50",
-  helst: "bg-olive text-paper border-olive",
-  ikke: "bg-terra/20 border-terra/40 text-terra-dark line-through",
+  kan: "bg-olive/20 text-olive",
+  helst: "bg-olive text-white",
+  ikke: "bg-danger/10 text-danger line-through",
 };
 const WEEKDAYS = ["ma", "ti", "on", "to", "fr", "lø", "sø"];
 
@@ -84,18 +84,18 @@ export default function DatoerPage() {
       {settings.chosen_start && settings.chosen_end && (
         <div className="card mb-4 border-olive bg-olive/10">
           <p className="text-sm font-medium text-olive">Datoene er bestemt</p>
-          <p className="serif text-2xl font-medium">{formatRange(settings.chosen_start, settings.chosen_end)}</p>
+          <p className="serif text-[26px]">{formatRange(settings.chosen_start, settings.chosen_end)}</p>
         </div>
       )}
-      {locked && <p className="mb-4 border-l-2 border-sun bg-sun/10 px-4 py-2.5 text-sm">Avstemningen om datoer er låst av arrangøren.</p>}
+      {locked && <p className="mb-4 rounded-sm bg-sun/[0.14] px-4 py-2.5 text-[#8a4b00] text-sm">Avstemningen om datoer er låst av arrangøren.</p>}
       {!locked && settings.dates_deadline && (
-        <p className="mb-4 border-l-2 border-sun bg-sun/10 px-4 py-2.5 text-sm">Frist for å legge inn datoer: <b className="font-medium">{formatDate(settings.dates_deadline)}</b></p>
+        <p className="mb-4 rounded-sm bg-sun/[0.14] px-4 py-2.5 text-[#8a4b00] text-sm">Frist for å legge inn datoer: <b className="font-medium">{formatDate(settings.dates_deadline)}</b></p>
       )}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-sm border border-line bg-paper p-1">
+        <div className="segmented">
           {(["mine", "alle"] as const).map((v) => (
-            <button key={v} onClick={() => setView(v)} className={`rounded-sm px-3 py-1.5 text-sm font-medium ${view === v ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}>
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
               {v === "mine" ? "Mine datoer" : "Hele gruppen"}
             </button>
           ))}
@@ -143,7 +143,7 @@ export default function DatoerPage() {
                       disabled={locked}
                       onClick={() => setDay(day, NEXT[s ?? "none"])}
                       aria-label={`${formatDate(day)}: ${s ?? "ikke svart"}`}
-                      className={`aspect-square rounded-sm border text-sm font-medium text-ink ${s ? STYLE[s] : "border-line bg-paper"}`}
+                      className={`aspect-square rounded-full text-sm font-medium transition-[background-color,color,transform] duration-150 ease-[var(--ease-spring)] active:scale-90 ${s ? STYLE[s] : "bg-black/[0.035] text-ink hover:bg-black/[0.07]"}`}
                     >
                       {num}
                     </button>
@@ -156,10 +156,10 @@ export default function DatoerPage() {
                   <button
                     key={day}
                     onClick={() => setSelectedDay(day === selectedDay ? null : day)}
-                    className={`flex aspect-square flex-col items-center justify-center rounded-sm border text-ink ${selectedDay === day ? "border-terra ring-2 ring-terra/30" : "border-line"}`}
-                    style={{ backgroundColor: can ? `rgba(102,120,58,${0.12 + ratio * 0.75})` : "#fff", color: ratio > 0.6 ? "#fff" : undefined }}
+                    className={`flex aspect-square flex-col items-center justify-center rounded-[12px] text-ink transition-transform duration-150 active:scale-90 ${selectedDay === day ? "ring-2 ring-terra ring-offset-1" : ""}`}
+                    style={{ backgroundColor: can ? `rgba(36,138,61,${0.12 + ratio * 0.78})` : "rgba(0,0,0,0.035)", color: ratio > 0.6 ? "#fff" : undefined }}
                   >
-                    <span className="text-[10px] leading-none opacity-80">{num}</span>
+                    <span className="text-[11px] leading-none opacity-75">{num}</span>
                     <span className="text-sm leading-tight font-medium">{can || ""}</span>
                   </button>
                 );
@@ -179,7 +179,7 @@ export default function DatoerPage() {
 
       <section className="mt-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl font-medium">Beste perioder</h2>
+          <h2 className="text-[22px] font-medium">Beste perioder</h2>
           <label className="flex items-center gap-2 text-sm text-muted">
             Lengde
             <select className="input w-auto py-1" value={length} onChange={(e) => setLength(Number(e.target.value))}>

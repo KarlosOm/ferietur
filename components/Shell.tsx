@@ -117,7 +117,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   if (gate.state === "not-invited")
     return (
       <Centered>
-        <h1 className="mb-3 text-4xl">Ikke invitert ennå</h1>
+        <h1 className="mb-3 text-[32px]">Ikke invitert ennå</h1>
         <p className="mb-4 text-muted">
           {gate.hadCode
             ? `Invitasjonslenken du brukte er ikke gyldig lenger, så ${gate.email} ble ikke lagt til. Be arrangøren om en ny lenke.`
@@ -174,27 +174,46 @@ function Loaded({
   return (
     <AppContext.Provider value={value}>
       {demo && (
-        <p className="bg-ink px-4 py-1.5 text-center text-[11px] tracking-[0.08em] text-paper/80">
+        <p className="px-4 pt-2 text-center text-[12px] text-muted md:pb-0">
           Demomodus – eksempeldata som bare lagres i denne nettleseren. «Logg ut» under Min profil nullstiller.
         </p>
       )}
       <Nav isOrganizer={isOrganizer} />
-      <main className="mx-auto w-full max-w-5xl px-4 pt-8 pb-32 md:px-6 md:pt-12 md:pb-20">{children}</main>
+      <Main>{children}</Main>
     </AppContext.Provider>
   );
 }
 
+/** Innholdet tones raskt inn ved hvert sidebytte. */
+function Main({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <main key={pathname} className="animate-enter mx-auto w-full max-w-5xl px-4 pt-6 pb-36 md:px-6 md:pt-10 md:pb-20">
+      {children}
+    </main>
+  );
+}
+
 function Loading() {
-  return <p className="font-serif text-2xl text-muted italic">Et øyeblikk …</p>;
+  return (
+    <span role="status" aria-label="Laster" className="inline-block h-7 w-7 animate-[spin_0.8s_linear_infinite] rounded-full border-[2.5px] border-black/10 border-t-muted" />
+  );
 }
 
 /** Felles ramme for innlogging og velkomst: rolig, luftig, med navnetrekk øverst. */
 function Stage({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-      <Wordmark className="mb-10" />
-      {children}
-      <p className="mt-10 text-[11px] tracking-[0.2em] text-muted uppercase">Privat · kun for inviterte</p>
+    <div className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-12">
+      {/* Fargerik solnedgang bak glasskortet */}
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <div className="absolute -top-24 -left-20 h-[420px] w-[420px] rounded-full bg-[#ff9a62] opacity-60 blur-[90px]" />
+        <div className="absolute top-10 -right-24 h-[460px] w-[460px] rounded-full bg-[#4aa8ff] opacity-55 blur-[100px]" />
+        <div className="absolute -bottom-32 left-1/4 h-[420px] w-[520px] rounded-full bg-[#b58cff] opacity-40 blur-[110px]" />
+        <div className="absolute bottom-10 -left-16 h-[260px] w-[260px] rounded-full bg-[#3fd3b0] opacity-35 blur-[80px]" />
+      </div>
+      <Wordmark className="animate-enter mb-8" />
+      <div className="animate-pop flex w-full justify-center">{children}</div>
+      <p className="mt-8 text-[12px] font-medium text-ink/55">Privat · kun for inviterte</p>
     </div>
   );
 }
@@ -202,8 +221,8 @@ function Stage({ children }: { children: ReactNode }) {
 function Wordmark({ className = "" }: { className?: string }) {
   return (
     <div className={`text-center ${className}`}>
-      <p className="text-[10px] tracking-[0.35em] text-terra uppercase">Ferieturen til</p>
-      <p className="mt-1 font-serif text-4xl leading-none italic">Italia</p>
+      <p className="text-[15px] font-semibold text-ink/60">Ferieturen til</p>
+      <p className="text-[56px] leading-none font-bold tracking-[-0.04em]">Italia</p>
     </div>
   );
 }
@@ -219,7 +238,7 @@ function Centered({ children }: { children: ReactNode }) {
 function SetupNeeded() {
   return (
     <Centered>
-      <h1 className="mb-3 text-4xl">Nesten klar</h1>
+      <h1 className="mb-3 text-[32px]">Nesten klar</h1>
       <p className="text-muted">
         Nettsiden mangler kobling til databasen. Følg stegene i <code>OPPSETT.md</code> og fyll ut{" "}
         <code>.env.local</code>, og start siden på nytt.
@@ -257,17 +276,17 @@ function Login() {
 
   return (
     <Stage>
-      <div className="card w-full max-w-sm p-7 md:p-9">
-        <h1 className="text-4xl leading-tight">Velkommen</h1>
-        <p className="mt-2 mb-6 text-[15px] leading-relaxed text-muted">Felles planlegging av turen – datoer, feriehus og alt det andre.</p>
+      <div className="glass glass-thick w-full max-w-sm rounded-lg p-7 md:p-8">
+        <h1 className="text-[32px] leading-tight">Velkommen</h1>
+        <p className="mt-1.5 mb-6 text-[15px] leading-relaxed text-muted">Felles planlegging av turen – datoer, feriehus og alt det andre.</p>
         {invited && !sent && (
-          <p className="mb-5 border-l-2 border-olive bg-olive/[0.07] px-4 py-2.5 text-sm text-olive">
+          <p className="mb-5 rounded-sm bg-olive/10 px-4 py-2.5 text-sm text-olive">
             Du er invitert. Skriv inn e-posten din, så får du en lenke som logger deg inn.
           </p>
         )}
         {sent ? (
           <div>
-            <p className="font-serif text-2xl">Sjekk e-posten din</p>
+            <p className="text-[22px] font-semibold tracking-[-0.02em]">Sjekk e-posten din</p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               Vi har sendt en innloggingslenke til {email}. Åpne den på denne enheten, så er du inne.
             </p>
@@ -324,10 +343,10 @@ function Welcome({ profile, profiles, onDone }: { profile: Profile; profiles: Pr
 
   return (
     <Stage>
-      <form onSubmit={submit} className="card w-full max-w-md space-y-5 p-7 md:p-9">
+      <form onSubmit={submit} className="glass glass-thick w-full max-w-md space-y-5 rounded-lg p-7 md:p-8">
         <div>
           <p className="eyebrow">Første gang her</p>
-          <h1 className="mt-1 text-4xl leading-tight">Benvenuto</h1>
+          <h1 className="mt-0.5 text-[32px] leading-tight">Benvenuto</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">Fortell kort hvem du er, så de andre kjenner deg igjen.</p>
         </div>
         <div>
@@ -364,80 +383,153 @@ const MORE: NavItem[] = [
 ];
 const ADMIN: NavItem = { href: "/admin", label: "Arrangør", icon: "key" };
 
+/**
+ * Navigasjonen flyter over innholdet i liquid glass: en kapsel øverst på store skjermer
+ * og en fanelinje nederst på mobil (som i iOS), med en glassdråpe som glir til valgt fane.
+ */
 function Nav({ isOrganizer }: { isOrganizer: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const more = isOrganizer ? [...MORE, ADMIN] : MORE;
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const moreActive = more.some((m) => active(m.href));
+  const current = open ? MAIN.length : Math.max(0, MAIN.findIndex((m) => active(m.href)));
+  const tabIndex = !open && moreActive ? MAIN.length : current;
+  const onMain = open || moreActive || MAIN.some((m) => active(m.href));
+
+  // Lukk menyen ved navigasjon og med Escape.
+  const [shownFor, setShownFor] = useState(pathname);
+  if (shownFor !== pathname) {
+    setShownFor(pathname);
+    setOpen(false);
+  }
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
-      {/* Desktop */}
-      <header className="sticky top-0 z-20 hidden border-b border-line bg-cream/85 backdrop-blur-md md:block">
-        <div className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-4">
-          <Link href="/" className="shrink-0 font-serif text-2xl leading-none italic">
+      {/* Stor skjerm: flytende glasskapsel */}
+      <header className="pointer-events-none sticky top-0 z-30 hidden px-6 pt-3 md:block">
+        <div className="glass pointer-events-auto mx-auto flex max-w-5xl items-center gap-2 rounded-full py-1.5 pr-1.5 pl-5">
+          <Link href="/" className="mr-auto shrink-0 text-[17px] font-semibold tracking-[-0.02em]">
             Italia
           </Link>
-          <nav className="flex flex-1 items-center justify-end gap-x-4 gap-y-1 overflow-x-auto whitespace-nowrap lg:gap-x-5">
-            {[...MAIN, ...more].map((m) => (
-              <Link
-                key={m.href}
-                href={m.href}
-                className={`border-b py-1 text-[11px] tracking-[0.14em] uppercase transition-colors ${
-                  active(m.href) ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
-                }`}
-              >
+          <nav className="flex items-center gap-0.5">
+            {MAIN.map((m) => (
+              <TopLink key={m.href} href={m.href} active={active(m.href)}>
                 {m.label}
-              </Link>
+              </TopLink>
             ))}
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-haspopup="menu"
+              onClick={() => setOpen((o) => !o)}
+              className={`flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[14px] font-medium transition-[background-color,color] duration-150 ${
+                open || moreActive ? "glass-pill text-ink" : "text-ink/70 hover:bg-black/[0.04] hover:text-ink"
+              }`}
+            >
+              {moreActive && !open ? more.find((m) => active(m.href))?.label : "Mer"}
+              <svg viewBox="0 0 12 12" aria-hidden className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`}>
+                <path d="M3 4.5 6 7.5l3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
           </nav>
         </div>
       </header>
 
-      {/* Mobil */}
+      {/* Menyen «Mer» – et eget glassark (ikke inni et annet glass, så uskarpheten treffer siden bak). */}
       {open && (
-        <div className="fixed inset-0 z-30 bg-ink/25 backdrop-blur-[2px] md:hidden" onClick={() => setOpen(false)}>
-          <div
-            className="absolute inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {more.map((m, i) => (
-              <Link
-                key={m.href}
-                href={m.href}
-                onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 px-4 py-4 text-sm ${active(m.href) ? "bg-ink text-paper" : "bg-paper text-ink"} ${
-                  i === more.length - 1 && more.length % 2 ? "col-span-2" : ""
-                }`}
-              >
-                <Icon name={m.icon} />
-                {m.label}
-              </Link>
-            ))}
+        <>
+          <div className="animate-fade fixed inset-0 z-30 bg-black/10" onClick={() => setOpen(false)} />
+          <div className="pointer-events-none fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 md:inset-x-0 md:top-[4.4rem] md:bottom-auto md:mx-auto md:flex md:max-w-5xl md:justify-end md:px-6">
+            <div
+              role="menu"
+              className="glass glass-thick animate-pop pointer-events-auto origin-bottom-right overflow-hidden rounded-[26px] p-1.5 md:w-72 md:origin-top-right"
+            >
+              {more.map((m) => (
+                <Link
+                  key={m.href}
+                  role="menuitem"
+                  href={m.href}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-center gap-3 rounded-[18px] px-3.5 py-3 text-[16px] transition-colors duration-100 active:bg-black/[0.08] md:py-2.5 md:text-[15px] ${
+                    active(m.href) ? "glass-pill font-medium text-terra" : "hover:bg-black/[0.04]"
+                  }`}
+                >
+                  <Icon name={m.icon} className="h-[22px] w-[22px]" />
+                  <span className="flex-1">{m.label}</span>
+                  <svg viewBox="0 0 8 14" aria-hidden className="h-3 w-2 text-muted/60">
+                    <path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        </>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
-        {MAIN.map((m) => (
-          <Link
-            key={m.href}
-            href={m.href}
-            onClick={() => setOpen(false)}
-            className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[10px] tracking-[0.12em] uppercase ${active(m.href) ? "text-ink" : "text-muted"}`}
+
+      {/* Mobil: flytende fanelinje i glass */}
+      <nav
+        aria-label="Hovedmeny"
+        className="glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 h-[66px] rounded-full p-1 md:hidden"
+      >
+        <div className="relative grid h-full grid-cols-5">
+          <span
+            aria-hidden
+            className={`glass-pill absolute inset-y-0 left-0 w-1/5 rounded-full transition-[transform,opacity] duration-[380ms] ease-[var(--ease-spring)] ${onMain ? "opacity-100" : "opacity-0"}`}
+            style={{ transform: `translateX(${tabIndex * 100}%)` }}
+          />
+          {MAIN.map((m) => (
+            <Tab key={m.href} href={m.href} icon={m.icon} label={m.label} active={!open && active(m.href)} onClick={() => setOpen(false)} />
+          ))}
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-medium transition-[color,transform] duration-150 active:scale-90 ${
+              open || moreActive ? "text-terra" : "text-ink/75"
+            }`}
           >
-            <Icon name={m.icon} className={`h-[22px] w-[22px] ${active(m.href) ? "stroke-[1.6]" : ""}`} />
-            {m.label}
-          </Link>
-        ))}
-        <button
-          onClick={() => setOpen((o) => !o)}
-          className={`flex flex-col items-center gap-1 pt-2.5 pb-2 text-[10px] tracking-[0.12em] uppercase ${moreActive || open ? "text-ink" : "text-muted"}`}
-        >
-          <Icon name="menu" className="h-[22px] w-[22px]" />
-          Mer
-        </button>
+            <Icon name="menu" className="h-6 w-6" />
+            Mer
+          </button>
+        </div>
       </nav>
     </>
+  );
+}
+
+function TopLink({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`rounded-full px-3.5 py-1.5 text-[14px] font-medium transition-[background-color,color] duration-150 ${
+        active ? "glass-pill text-ink" : "text-ink/70 hover:bg-black/[0.04] hover:text-ink"
+      }`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function Tab({ href, icon, label, active, onClick }: { href: string; icon: IconName; label: string; active: boolean; onClick: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-medium transition-[color,transform] duration-150 active:scale-90 ${
+        active ? "text-terra" : "text-ink/75"
+      }`}
+    >
+      <Icon name={icon} className={`h-6 w-6 ${active ? "stroke-[1.7]" : ""}`} />
+      {label}
+    </Link>
   );
 }

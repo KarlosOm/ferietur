@@ -70,6 +70,16 @@ export default function ReisePage() {
 
   async function toggleRoom(room: Room) {
     const inRoom = room.occupant_ids.includes(userId);
+    // Vis flyttingen med en gang (man står bare på ett rom per hus).
+    rooms.setRows((prev) =>
+      prev.map((r) =>
+        r.id === room.id
+          ? { ...r, occupant_ids: inRoom ? r.occupant_ids.filter((id) => id !== userId) : [...r.occupant_ids, userId] }
+          : r.house_id === room.house_id
+            ? { ...r, occupant_ids: r.occupant_ids.filter((id) => id !== userId) }
+            : r,
+      ),
+    );
     // Man kan bare stå på ett rom per hus
     for (const other of houseRooms) {
       if (other.id !== room.id && other.occupant_ids.includes(userId)) {
@@ -104,7 +114,7 @@ export default function ReisePage() {
       <ErrorNote message={error} />
       <div className="mt-2 grid gap-4 md:grid-cols-2">
         <form onSubmit={submit} className="card space-y-3 self-start">
-          <h2 className="text-2xl">Min reise</h2>
+          <h2 className="text-[22px]">Min reise</h2>
           {input("from_place", "Reiser fra", "Oslo, Bergen …")}
           <div className="grid grid-cols-2 gap-3">
             {input("arrival", "Ankomst", "12. juli kl. 14:30")}
@@ -132,7 +142,7 @@ export default function ReisePage() {
         </form>
 
         <section className="card self-start">
-          <h2 className="text-2xl">Alles reiseplaner</h2>
+          <h2 className="text-[22px]">Alles reiseplaner</h2>
           <p className="mb-2 text-sm text-muted">{withPlan.length} av {profiles.length} har lagt inn · {seats} ledige bilseter</p>
           {withPlan.length === 0 ? (
             <p className="text-sm text-muted">Ingen har lagt inn reiseplan ennå.</p>
@@ -152,7 +162,7 @@ export default function ReisePage() {
         </section>
       </div>
 
-      <h2 className="mt-8 mb-2 text-2xl font-medium">Romfordeling</h2>
+      <h2 className="mt-8 mb-2 text-[22px] font-medium">Romfordeling</h2>
       {houses.rows.length === 0 ? (
         <Empty>Rom kan fordeles når det er lagt inn hus.</Empty>
       ) : (
@@ -178,7 +188,7 @@ export default function ReisePage() {
                           <h3 className="font-medium">{room.name}</h3>
                           <p className="text-xs text-muted">{room.beds} sengeplasser</p>
                         </div>
-                        <button className="text-xs text-muted hover:text-terra" onClick={() => removeRoom(room)}>Fjern</button>
+                        <button className="text-xs text-muted hover:text-danger" onClick={() => removeRoom(room)}>Fjern</button>
                       </div>
                       <p className="my-2 text-sm">{room.occupant_ids.map(nameOf).join(", ") || <span className="text-muted">Ledig</span>}</p>
                       <button className={`btn btn-small ${mine ? "" : "btn-primary"}`} onClick={() => toggleRoom(room)}>{mine ? "Forlat rommet" : "Ta dette rommet"}</button>

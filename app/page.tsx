@@ -37,23 +37,23 @@ export default function HomePage() {
 
   return (
     <>
-      <div className="mb-10 border-b border-line pb-8 md:mb-12 md:pb-10">
+      <div className="mb-8 md:mb-12">
         <p className="eyebrow">Ciao, {profile.name.split(" ")[0]}</p>
-        <h1 className="mt-3 text-5xl leading-[0.95] md:text-7xl">
+        <h1 className="mt-1 text-[44px] leading-[1.02] tracking-[-0.035em] md:text-[72px]">
           Italia-turen
         </h1>
-        <p className="mt-4 max-w-xl font-serif text-xl text-muted italic md:text-2xl">Sol, sjø og lange kvelder – planlagt sammen.</p>
+        <p className="mt-3 max-w-xl text-[19px] leading-snug font-medium text-muted md:text-[24px]">Sol, sjø og lange kvelder – planlagt sammen.</p>
       </div>
 
       {(settings.chosen_start || chosenHouse) && (
-        <div className="card mb-6 border-olive/40 bg-olive/[0.06]">
+        <div className="card mb-6 border-olive/20 bg-[linear-gradient(135deg,#f0faf2,#ffffff)]">
           <p className="eyebrow text-olive">Dette er bestemt</p>
           {settings.chosen_start && settings.chosen_end && (
-            <p className="serif mt-1 text-3xl">{formatRange(settings.chosen_start, settings.chosen_end)}</p>
+            <p className="serif mt-1 text-[28px]">{formatRange(settings.chosen_start, settings.chosen_end)}</p>
           )}
           {chosenHouse && (
-            <p className="serif mt-1 text-3xl">
-              <Link href="/hus" className="underline decoration-olive/40">{chosenHouse.name}</Link>
+            <p className="serif mt-1 text-[28px]">
+              <Link href="/hus" className="hover:underline">{chosenHouse.name}</Link>
               {chosenHouse.location && <span className="text-base font-normal text-muted"> · {chosenHouse.location}</span>}
             </p>
           )}
@@ -64,16 +64,16 @@ export default function HomePage() {
         <div className="space-y-6 md:col-span-2">
           {loaded && todo.length > 0 && (
             <section className="card">
-              <h2 className="mb-3 text-2xl">Din huskeliste</h2>
+              <h2 className="mb-3 text-[22px]">Din huskeliste</h2>
               <ul className="space-y-1.5">
                 {todo.map((t) => (
                   <li key={t.href}>
-                    <Link href={t.href} className="flex items-center gap-3 rounded-sm px-2 py-2 transition-colors hover:bg-cream">
-                      <span className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs ${t.done ? "border-olive bg-olive text-paper" : "border-muted/40"}`}>
+                    <Link href={t.href} className="flex items-center gap-3 rounded-sm px-2 py-2.5 transition-[background-color,transform] duration-150 hover:bg-black/[0.035] active:scale-[0.985] active:bg-black/[0.06]">
+                      <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${t.done ? "bg-olive text-white" : "border-[1.5px] border-black/20"}`}>
                         {t.done ? "✓" : ""}
                       </span>
                       <span className={t.done ? "text-muted line-through" : ""}>{t.label}</span>
-                      {!t.done && <span className="ml-auto text-terra">→</span>}
+                      {!t.done && <span className="ml-auto text-muted/60">›</span>}
                     </Link>
                   </li>
                 ))}
@@ -83,7 +83,7 @@ export default function HomePage() {
 
           <section className="card">
             <div className="mb-2 flex items-baseline justify-between">
-              <h2 className="text-2xl">Siste nytt</h2>
+              <h2 className="text-[22px]">Siste nytt</h2>
               {newCount > 0 && <span className="eyebrow">{newCount} nye siden sist</span>}
             </div>
             {feed.length === 0 ? (
@@ -94,7 +94,7 @@ export default function HomePage() {
                   const isNew = e.user_id !== userId && e.created_at > previousVisit;
                   return (
                     <li key={e.id}>
-                      <Link href={e.link} className="flex items-baseline gap-3 py-2.5 text-sm transition-colors hover:text-terra-dark">
+                      <Link href={e.link} className="-mx-2 flex items-baseline gap-3 rounded-sm px-2 py-2.5 text-sm transition-colors duration-150 hover:bg-black/[0.03] active:bg-black/[0.06]">
                         <span className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${isNew ? "bg-terra" : "bg-transparent"}`} />
                         <span className="flex-1">
                           <span className="font-medium">{nameOf(e.user_id)}</span> {e.text}
@@ -111,8 +111,8 @@ export default function HomePage() {
 
         <div className="space-y-6">
           {deadlines.length > 0 && (
-            <section className="card border-sun/50">
-              <h2 className="mb-2 text-2xl">Frister</h2>
+            <section className="card">
+              <h2 className="mb-2 text-[22px]">Frister</h2>
               <ul className="space-y-1.5 text-sm">
                 {deadlines.map((d) => (
                   <li key={d.label}>
@@ -126,7 +126,7 @@ export default function HomePage() {
             </section>
           )}
           <section className="card">
-            <h2 className="text-2xl">Deltagere</h2>
+            <h2 className="text-[22px]">Deltagere</h2>
             <p className="mt-1 mb-3 text-sm text-muted">{profiles.length} påmeldte · {headcount} personer totalt</p>
             <ul className="divide-y divide-line text-sm">
               {profiles

@@ -141,7 +141,7 @@ export default function AdminPage() {
       <div className="mt-2 grid gap-4 md:grid-cols-2">
         <form onSubmit={saveSettings} className="card space-y-4">
           <div>
-            <h2 className="mb-2 text-2xl">Datoer</h2>
+            <h2 className="mb-2 text-[22px]">Datoer</h2>
             <div className="grid grid-cols-2 gap-3">
               {date("period_start", "Aktuell periode fra")}
               {date("period_end", "til")}
@@ -155,7 +155,7 @@ export default function AdminPage() {
             </div>
           </div>
           <div>
-            <h2 className="mb-2 text-2xl">Feriehus</h2>
+            <h2 className="mb-2 text-[22px]">Feriehus</h2>
             <div className="grid grid-cols-2 gap-3">
               {date("house_deadline", "Frist for å stemme")}
               <label className="flex items-end gap-2 pb-2 text-sm">
@@ -179,7 +179,7 @@ export default function AdminPage() {
 
         <div className="space-y-4">
           <section className="card">
-            <h2 className="text-2xl">Invitasjonslenke</h2>
+            <h2 className="text-[22px]">Invitasjonslenke</h2>
             <p className="mb-3 text-sm text-muted">
               Del lenken i f.eks. Messenger. Den som åpner den og logger inn med e-posten sin, blir lagt til som deltager.
             </p>
@@ -200,20 +200,20 @@ export default function AdminPage() {
                   {link.enabled && <button className="btn btn-primary btn-small" onClick={copyLink}>{copied ? "Kopiert ✓" : "Kopier lenke"}</button>}
                   <button className="btn btn-small" onClick={toggleLink}>{link.enabled ? "Slå av lenken" : "Slå på igjen"}</button>
                   <button className="btn btn-small" onClick={newLink}>Lag ny lenke</button>
-                  <span className={`text-xs font-medium ${link.enabled ? "text-olive" : "text-terra-dark"}`}>{link.enabled ? "Lenken er aktiv" : "Lenken er slått av"}</span>
+                  <span className={`text-xs font-medium ${link.enabled ? "text-olive" : "text-danger"}`}>{link.enabled ? "Lenken er aktiv" : "Lenken er slått av"}</span>
                 </div>
                 <p className="mt-2 text-xs text-muted">
                   Alle som har lenken kan melde seg inn. Slå den av når alle er inne – de som allerede er med, beholder tilgangen.
                 </p>
                 {base.includes("localhost") && (
-                  <p className="mt-2 border-l-2 border-sun bg-sun/10 px-4 py-2.5 text-xs">Denne adressen virker bare på din maskin. Kopier lenken fra den publiserte siden før du deler den.</p>
+                  <p className="mt-2 rounded-sm bg-sun/[0.14] px-4 py-2.5 text-[#8a4b00] text-xs">Denne adressen virker bare på din maskin. Kopier lenken fra den publiserte siden før du deler den.</p>
                 )}
               </>
             )}
           </section>
 
           <section className="card">
-            <h2 className="mb-2 text-2xl">Deltagere</h2>
+            <h2 className="mb-2 text-[22px]">Deltagere</h2>
             <ul className="mb-3 divide-y divide-line text-sm">
               {invites.rows.map((inv) => (
                 <li key={inv.email} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -237,12 +237,12 @@ export default function AdminPage() {
           </section>
 
           <section className="card">
-            <h2 className="mb-2 text-2xl">Kriterier for hus</h2>
+            <h2 className="mb-2 text-[22px]">Kriterier for hus</h2>
             <ul className="mb-3 space-y-1 text-sm">
               {criteria.rows.map((c) => (
                 <li key={c.id} className="flex items-center justify-between">
                   {c.name}
-                  <button className="text-xs text-muted hover:text-terra" onClick={() => removeCriterion(c)}>Fjern</button>
+                  <button className="text-xs text-muted hover:text-danger" onClick={() => removeCriterion(c)}>Fjern</button>
                 </li>
               ))}
             </ul>

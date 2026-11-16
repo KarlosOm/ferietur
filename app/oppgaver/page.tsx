@@ -80,7 +80,7 @@ export default function OppgaverPage() {
             <div className="min-w-0 flex-1">
               <p className={`font-medium ${t.done ? "line-through" : ""}`}>{t.title}</p>
               {t.due && (
-                <p className={`text-xs ${!t.done && t.due < today ? "font-medium text-terra" : "text-muted"}`}>
+                <p className={`text-xs ${!t.done && t.due < today ? "font-medium text-danger" : "text-muted"}`}>
                   Frist {formatDate(t.due)}{!t.done && t.due < today && " – over fristen"}
                 </p>
               )}
@@ -92,7 +92,7 @@ export default function OppgaverPage() {
               ))}
             </select>
             {(t.created_by === userId || isOrganizer) && (
-              <button className="text-xs text-muted hover:text-terra" onClick={() => remove(t)}>Slett</button>
+              <button className="text-xs text-muted hover:text-danger" onClick={() => remove(t)}>Slett</button>
             )}
           </li>
         ))}

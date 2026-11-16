@@ -46,7 +46,7 @@ export default function ProfilPage() {
         </div>
         <PartyPicker me={profile.id} profiles={profiles} value={party} onChange={setParty} />
         {members.length > 0 && (
-          <p className="border-l-2 border-olive bg-olive/[0.07] px-4 py-2.5 text-sm text-olive">
+          <p className="rounded-sm bg-olive/10 px-4 py-2.5 text-sm text-olive">
             Med i følget ditt: {members.map((m) => nameOf(m.id)).join(", ")}. Husk å telle dem med i antallet over.
           </p>
         )}

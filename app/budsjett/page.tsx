@@ -64,7 +64,7 @@ export default function BudsjettPage() {
       <PageTitle eyebrow="Økonomi" title="Budsjett" intro="Hvor mye er du villig til å betale for huset, per person per uke? Svaret ditt er privat – gruppen ser bare laveste og høyeste beløp." />
       <div className="grid gap-4 md:grid-cols-2">
         <form onSubmit={submit} className="card space-y-3 self-start">
-          <h2 className="text-2xl">Min maksgrense</h2>
+          <h2 className="text-[22px]">Min maksgrense</h2>
           <div>
             <label className="label" htmlFor="amount">Maks per person per uke (kr)</label>
             <input id="amount" inputMode="decimal" className="input" placeholder="f.eks. 4000" value={amount} onChange={(e) => { setAmount(e.target.value); setSaved(false); }} />
@@ -79,17 +79,17 @@ export default function BudsjettPage() {
         </form>
 
         <div className="card self-start">
-          <h2 className="text-2xl">Gruppen</h2>
+          <h2 className="text-[22px]">Gruppen</h2>
           <p className="text-sm text-muted">{range?.n ?? 0} av {profiles.length} har svart.</p>
           {range?.min_amount != null ? (
             <div className="mt-3 grid grid-cols-2 gap-3 text-center">
-              <div className="rounded-sm bg-cream p-3">
+              <div className="rounded-sm bg-black/[0.035] p-3">
                 <p className="text-xs text-muted">Laveste grense</p>
-                <p className="serif text-2xl font-medium">{kr(range.min_amount)}</p>
+                <p className="serif text-[26px]">{kr(range.min_amount)}</p>
               </div>
-              <div className="rounded-sm bg-cream p-3">
+              <div className="rounded-sm bg-black/[0.035] p-3">
                 <p className="text-xs text-muted">Høyeste grense</p>
-                <p className="serif text-2xl font-medium">{kr(range.max_amount)}</p>
+                <p className="serif text-[26px]">{kr(range.max_amount)}</p>
               </div>
             </div>
           ) : (
@@ -98,7 +98,7 @@ export default function BudsjettPage() {
         </div>
       </div>
 
-      <h2 className="mt-8 mb-3 text-2xl font-medium">Husene</h2>
+      <h2 className="mt-8 mb-3 text-[22px] font-medium">Husene</h2>
       {priced.length === 0 ? (
         <Empty>Ingen hus med pris er lagt inn ennå.</Empty>
       ) : (

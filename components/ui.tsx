@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 
 export function PageTitle({ title, intro, action, eyebrow }: { title: string; intro?: string; action?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4 md:mb-9">
       <div>
-        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-        <h1 className="text-4xl leading-none md:text-5xl">{title}</h1>
-        {intro && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{intro}</p>}
+        {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
+        <h1 className="text-[34px] leading-[1.08] md:text-[48px]">{title}</h1>
+        {intro && <p className="mt-2.5 max-w-2xl text-[17px] leading-snug text-muted">{intro}</p>}
       </div>
       {action}
     </div>
@@ -33,12 +33,12 @@ export function Stars({
             type="button"
             aria-label={`${n} stjerner`}
             onClick={() => onChange(n === value ? 0 : n)}
-            className={`px-0.5 transition-transform ${n <= value ? "text-sun" : "text-line"} hover:scale-110`}
+            className={`px-0.5 transition-[transform,color] duration-150 ease-[var(--ease-spring)] ${n <= value ? "text-sun" : "text-black/15"} hover:scale-110 active:scale-90`}
           >
             ★
           </button>
         ) : (
-          <span key={n} className={n <= Math.round(value) ? "text-sun" : "text-line"}>
+          <span key={n} className={n <= Math.round(value) ? "text-sun" : "text-black/15"}>
             ★
           </span>
         ),
@@ -48,12 +48,12 @@ export function Stars({
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-md border border-dashed border-line px-6 py-10 text-center font-serif text-xl text-muted italic">{children}</div>;
+  return <div className="rounded-md bg-black/[0.035] px-6 py-12 text-center text-[17px] text-muted">{children}</div>;
 }
 
 export function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
-  return <p className="my-3 border-l-2 border-[#9b3b2e] bg-[#9b3b2e]/[0.07] px-4 py-2.5 text-sm text-[#7d2f24]">{message}</p>;
+  return <p role="alert" className="my-3 rounded-sm bg-danger/[0.08] px-4 py-2.5 text-sm text-danger">{message}</p>;
 }
 
 export function kr(n: number | null | undefined): string {

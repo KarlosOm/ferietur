@@ -36,7 +36,7 @@ export default function PrioriteringerPage() {
       <ErrorNote message={error} />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="card">
-          <h2 className="mb-3 text-2xl">Dine prioriteringer</h2>
+          <h2 className="mb-3 text-[22px]">Dine prioriteringer</h2>
           <ul className="space-y-4">
             {criteria.rows.map((c) => {
               const w = mine.get(c.id);
@@ -52,7 +52,7 @@ export default function PrioriteringerPage() {
                         key={n}
                         onClick={() => setWeight(c.id, n)}
                         aria-label={`${c.name}: ${LABELS[n]}`}
-                        className={`h-9 rounded-sm border text-sm font-medium ${w != null && n <= w ? "border-terra bg-terra text-paper" : "border-line bg-paper text-muted"} ${w === n ? "ring-2 ring-terra/30" : ""}`}
+                        className={`h-9 rounded-[10px] text-sm font-semibold transition-[background-color,color,transform] duration-150 active:scale-90 ${w != null && n <= w ? "bg-terra text-white" : "bg-black/[0.05] text-muted hover:bg-black/[0.08]"} ${w === n ? "ring-2 ring-terra/30 ring-offset-1" : ""}`}
                       >
                         {n}
                       </button>
@@ -64,7 +64,7 @@ export default function PrioriteringerPage() {
           </ul>
         </div>
         <div className="card self-start">
-          <h2 className="text-2xl">Gruppen samlet</h2>
+          <h2 className="text-[22px]">Gruppen samlet</h2>
           <p className="mb-3 text-sm text-muted">{answered} av {profiles.length} har svart.</p>
           <ul className="space-y-2">
             {ranked.map((c) => {

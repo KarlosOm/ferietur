@@ -44,14 +44,14 @@ export default function CommentThread({ houseId, placeholder }: { houseId: strin
       <ul className="space-y-3">
         {comments.length === 0 && <li className="text-sm text-muted">Ingen kommentarer ennå – skriv den første.</li>}
         {comments.map((c) => (
-          <li key={c.id} className={`rounded-sm border px-3 py-2 ${c.user_id === userId ? "border-terra/30 bg-terra/5" : "border-line bg-paper"}`}>
+          <li key={c.id} className={`rounded-[18px] px-3.5 py-2.5 ${c.user_id === userId ? "bg-terra/[0.08]" : "bg-black/[0.04]"}`}>
             <div className="flex items-baseline justify-between gap-2 text-xs text-muted">
               <span>
                 <b className="text-ink">{nameOf(c.user_id)}</b> · {timeAgo(c.created_at)}
-                {c.user_id !== userId && c.created_at > previousVisit && <span className="ml-2 rounded-full bg-terra px-1.5 py-0.5 text-[10px] font-medium text-paper">ny</span>}
+                {c.user_id !== userId && c.created_at > previousVisit && <span className="ml-2 rounded-full bg-terra px-1.5 py-0.5 text-[11px] font-semibold text-white">ny</span>}
               </span>
               {(c.user_id === userId || isOrganizer) && (
-                <button onClick={() => remove(c.id)} className="hover:text-terra" aria-label="Slett kommentar">
+                <button onClick={() => remove(c.id)} className="hover:text-danger" aria-label="Slett kommentar">
                   Slett
                 </button>
               )}
