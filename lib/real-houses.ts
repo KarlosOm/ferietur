@@ -1,69 +1,10 @@
 /**
- * Ti faktiske feriehus i Italia fra novasol.no, alle med minst 8 soveplasser.
+ * Fire feriehus i Italia fra novasol.no som gruppen har vurdert, alle med minst 8 soveplasser.
+ * (Seks andre Novasol-hus ble fjernet 22.11.2026.)
  * Ledighet og pris ble sjekket 14.11.2026 for 10.–17. juli 2027 og kan ha endret seg.
  * Brukes som eksempeldata i demomodus; samme liste finnes som SQL i supabase/seed-hus.sql.
  */
 export const REAL_HOUSES = [
-  {
-    "id": "n-isa013",
-    "name": "Feriehus med basseng og boblebad – Mesagne",
-    "url": "https://www.novasol.no/feriehus/mesagne-isa013?adult=8&child=0&pets=0&nights=7&start=10-07-2027",
-    "image_url": "https://image.novasol.com/pic/600/isa/isa013_pool_01.jpg",
-    "location": "Mesagne, Puglia",
-    "price_week": 31671,
-    "beds": 10,
-    "bedrooms": 4,
-    "beach_m": 15000,
-    "lat": 40.5598,
-    "lng": 17.8085,
-    "pool": true,
-    "description": "Romslig hus på 200 m² like utenfor gamlebyen i Mesagne, med privat, oppvarmet basseng, utendørs boblebad, aircondition og stor inngjerdet hage. Ca. 15 km til sandstrendene ved Torre Guaceto. Gjestevurdering 5/5. Ledighet sjekket hos Novasol 14.11.2026: ledig 10.–17. juli 2027 (31 671 kr), også ledig to uker 10.–24. juli (63 528 kr)."
-  },
-  {
-    "id": "n-imk305",
-    "name": "Moderne hus i naturen – Appignano del Tronto",
-    "url": "https://www.novasol.no/feriehus/appignano-del-tronto-imk305?adult=8&child=0&pets=0&nights=7&start=10-07-2027",
-    "image_url": "https://image.novasol.com/pic/600/imk/imk305_main_01.jpg",
-    "location": "Appignano del Tronto, Marche",
-    "price_week": 21381,
-    "beds": 8,
-    "bedrooms": 4,
-    "beach_m": 22000,
-    "lat": 42.8961,
-    "lng": 13.657,
-    "pool": false,
-    "description": "Lyst og moderne hus med peis midt i naturen, 3 km fra landsbyen. Rimeligst på listen, men uten basseng og ca. 22 km fra Adriaterhavet. Gjestevurdering 5/5. Ledighet sjekket hos Novasol 14.11.2026: ledig 10.–17. juli 2027 (21 381 kr), også ledig to uker 10.–24. juli (40 629 kr)."
-  },
-  {
-    "id": "n-its032",
-    "name": "Landsted med stort basseng – Murlo ved Siena",
-    "url": "https://www.novasol.no/feriehus/siena-murlo-its032?adult=8&child=0&pets=0&nights=7&start=10-07-2027",
-    "image_url": "https://image.novasol.com/pic/600/its/its032_pool_01.jpg",
-    "location": "Murlo, Toscana",
-    "price_week": 33294,
-    "beds": 8,
-    "bedrooms": 4,
-    "beach_m": null,
-    "lat": 43.1608,
-    "lng": 11.3879,
-    "pool": true,
-    "description": "Hovedhus med 98 m² basseng (delvis overbygd) og stort uteområde med vinmarker og skog. God base for Siena; stranden er en dagstur unna. Gjestevurdering 4,5/5. Ledighet sjekket hos Novasol 14.11.2026: ledig 10.–17. juli 2027 (33 294 kr), også ledig to uker 10.–24. juli (66 565 kr)."
-  },
-  {
-    "id": "n-imk234",
-    "name": "Strandnært hus med oppvarmet basseng – Civitanova Marche",
-    "url": "https://www.novasol.no/feriehus/civitanova-marche-imk234?adult=8&child=0&pets=0&nights=7&start=10-07-2027",
-    "image_url": "https://image.novasol.com/pic/600/imk/imk234_pool_01.jpg",
-    "location": "Civitanova Marche, Marche",
-    "price_week": 52461,
-    "beds": 10,
-    "bedrooms": 4,
-    "beach_m": 150,
-    "lat": 43.3055,
-    "lng": 13.7229,
-    "pool": true,
-    "description": "Stilfull, moderne bolig (del av tomannsbolig) bare 150 m fra sandstranden ved Adriaterhavet og 500 m fra byen. Oppvarmet basseng på 36 m². Gjestevurdering 5/5. Ledighet sjekket hos Novasol 14.11.2026: ledig 10.–17. juli 2027 (52 461 kr), også ledig to uker 10.–24. juli (104 193 kr)."
-  },
   {
     "id": "n-ill176",
     "name": "Steinhus med havutsikt – Borgio Verezzi ved Finale Ligure",
@@ -123,35 +64,5 @@ export const REAL_HOUSES = [
     "lng": 10.3032,
     "pool": true,
     "description": "Feriehus i åsene over Versilia-kysten med basseng på 32 m² og vid utsikt. 11,5 km til sandstrendene, 3 soverom. Gjestevurdering 5/5. Ledighet sjekket hos Novasol 14.11.2026: ledig 10.–17. juli 2027 (43 712 kr), også ledig to uker 10.–24. juli (89 127 kr)."
-  },
-  {
-    "id": "n-its347",
-    "name": "Gammelt kloster med basseng – Sarteano ved Montepulciano",
-    "url": "https://www.novasol.no/feriehus/montepulciano-sarteano-its347?adult=8&child=0&pets=0&nights=7&start=10-07-2027",
-    "image_url": "https://image.novasol.com/pic/600/its/its347_pool_01.jpg",
-    "location": "Sarteano, Toscana",
-    "price_week": 52345,
-    "beds": 12,
-    "bedrooms": 6,
-    "beach_m": null,
-    "lat": 42.9899,
-    "lng": 11.8687,
-    "pool": true,
-    "description": "Feriegård fra 1600-tallet (tidligere kloster) i Val d'Orcia, 600 moh., med 112 m² basseng og plass til 12 i 6 soverom. Innland – ingen strand i nærheten. Gjestevurdering 5/5. Ledighet sjekket hos Novasol 14.11.2026: ledig 10.–17. juli 2027 (52 345 kr), men ikke ledig to uker fra 10. juli."
-  },
-  {
-    "id": "n-itp538",
-    "name": "Frittliggende villa med basseng – Fauglia ved Pisa",
-    "url": "https://www.novasol.no/feriehus/fauglia-itp538?adult=8&child=0&pets=0&nights=7&start=10-07-2027",
-    "image_url": "https://image.novasol.com/pic/600/itp/itp538_pool_02.jpg",
-    "location": "Fauglia, Toscana",
-    "price_week": 60342,
-    "beds": 10,
-    "bedrooms": 5,
-    "beach_m": 25000,
-    "lat": 43.5675,
-    "lng": 10.5067,
-    "pool": true,
-    "description": "Frittliggende hus med privat basseng på 98 m² og stort inngjerdet uteområde, 2 km fra landsbyen. Kort vei til Pisa; ca. 25 km til strendene på etruskerkysten. Gjestevurdering 5/5. Ledighet sjekket hos Novasol 14.11.2026: ledig 10.–17. juli 2027 (60 342 kr), men ikke ledig to uker fra 10. juli."
   }
 ];
