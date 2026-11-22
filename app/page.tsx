@@ -5,7 +5,7 @@ import { useApp } from "@/components/AppContext";
 import { formatDate, formatRange, timeAgo, todayIso } from "@/lib/dates";
 import type { Availability, EventRow, House, Rating, Weight } from "@/lib/types";
 import { useRows } from "@/lib/useRows";
-import { describeParty, partyMembers, partySize } from "@/lib/party";
+import { joinNames, partyGroups } from "@/lib/party";
 
 export default function HomePage() {
   const { profile, profiles, settings, userId, nameOf, previousVisit, headcount } = useApp();
@@ -127,30 +127,28 @@ export default function HomePage() {
           )}
           <section className="card">
             <h2 className="text-[22px]">Deltagere</h2>
-            <p className="mt-1 mb-3 text-sm text-muted">{profiles.length} påmeldte · {headcount} personer totalt</p>
+            <p className="mt-1 mb-3 text-sm text-muted">{headcount} påmeldte</p>
             <ul className="divide-y divide-line text-sm">
-              {profiles
-                .filter((p) => !p.party_of || !profiles.some((h) => h.id === p.party_of))
-                .map((p) => {
-                  const with_ = partyMembers(profiles, p.id);
-                  return (
-                    <li key={p.id} className="py-2">
-                      <div className="flex justify-between gap-3">
-                        <span>
-                          {nameOf(p.id)}
-                          {p.id === userId && <span className="text-muted"> (deg)</span>}
-                          {with_.length > 0 && (
-                            <span className="text-muted">
-                              {" "}
-                              og {with_.map((m) => nameOf(m.id) + (m.id === userId ? " (deg)" : "")).join(", ")}
-                            </span>
-                          )}
+              {partyGroups(profiles).map((group) => (
+                <li key={group[0].id} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex shrink-0 -space-x-2">
+                      {group.map((m) => (
+                        <span
+                          key={m.id}
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-[#a5a5ab] to-[#86868b] text-[11px] font-semibold text-white ring-2 ring-paper"
+                        >
+                          {nameOf(m.id).slice(0, 1).toUpperCase()}
                         </span>
-                        <span className="shrink-0 text-muted">{p.party_of ? "–" : describeParty(partySize(p, profiles))}</span>
-                      </div>
-                    </li>
-                  );
-                })}
+                      ))}
+                    </span>
+                    <span className="min-w-0">
+                      {joinNames(group.map((m) => nameOf(m.id) + (m.id === userId ? " (deg)" : "")))}
+                    </span>
+                  </span>
+                  {group.length > 1 && <span className="chip shrink-0">{group.length === 2 ? "Par" : `${group.length} sammen`}</span>}
+                </li>
+              ))}
             </ul>
           </section>
         </div>

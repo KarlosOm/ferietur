@@ -4,13 +4,13 @@ import { useState, type FormEvent } from "react";
 import { useApp } from "@/components/AppContext";
 import PartyPicker, { type PartyValue } from "@/components/PartyPicker";
 import { ErrorNote, PageTitle } from "@/components/ui";
-import { partyMembers } from "@/lib/party";
+import { joinNames, partyMembers } from "@/lib/party";
 import { supabase } from "@/lib/supabase";
 
 export default function ProfilPage() {
   const { profile, profiles, nameOf } = useApp();
   const [name, setName] = useState(profile.name);
-  const [party, setParty] = useState<PartyValue>({ partyOf: profile.party_of, adults: profile.adults, children: profile.children });
+  const [party, setParty] = useState<PartyValue>(profile.party_of);
   const [notify, setNotify] = useState(profile.notify);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,12 +19,13 @@ export default function ProfilPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError("Navn kan ikke være tomt.");
-    if (party.partyOf && members.length) {
-      return setError(`${members.map((m) => m.name).join(" og ")} er med i følget ditt. De må velge noe annet før du kan bli med i et annet følge.`);
+    if (party === "") return setError("Velg hvem du reiser med.");
+    if (party && members.length) {
+      return setError(`${joinNames(members.map((m) => m.name))} reiser med deg. De må fjerne koblingen under Min profil før du kan velge noen andre.`);
     }
     const { error } = await supabase
       .from("profiles")
-      .update({ name: name.trim(), party_of: party.partyOf, adults: party.adults, children: party.children, notify })
+      .update({ name: name.trim(), party_of: party, adults: 1, children: 0, notify })
       .eq("id", profile.id);
     setError(error?.message ?? null);
     setSaved(!error);
@@ -44,10 +45,10 @@ export default function ProfilPage() {
           <label className="label" htmlFor="name">Navn</label>
           <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
-        <PartyPicker me={profile.id} profiles={profiles} value={party} onChange={setParty} />
+        {members.length === 0 && <PartyPicker me={profile.id} profiles={profiles} value={party} onChange={setParty} />}
         {members.length > 0 && (
           <p className="rounded-sm bg-olive/10 px-4 py-2.5 text-sm text-olive">
-            Med i følget ditt: {members.map((m) => nameOf(m.id)).join(", ")}. Husk å telle dem med i antallet over.
+            {joinNames(members.map((m) => nameOf(m.id)))} har valgt å reise med deg – dere vises som et par blant deltagerne.
           </p>
         )}
         <label className="flex items-center gap-2 text-sm">

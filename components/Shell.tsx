@@ -325,16 +325,17 @@ function Login() {
 
 function Welcome({ profile, profiles, onDone }: { profile: Profile; profiles: Profile[]; onDone: () => void }) {
   const [name, setName] = useState("");
-  const [party, setParty] = useState<PartyValue>({ partyOf: null, adults: Math.max(1, profile.adults), children: profile.children });
+  const [party, setParty] = useState<PartyValue>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (party === "") return setError("Velg hvem du reiser med.");
     setBusy(true);
     const { error } = await supabase
       .from("profiles")
-      .update({ name: name.trim(), party_of: party.partyOf, adults: party.adults, children: party.children })
+      .update({ name: name.trim(), party_of: party, adults: 1, children: 0 })
       .eq("id", profile.id);
     setBusy(false);
     if (error) setError(error.message);

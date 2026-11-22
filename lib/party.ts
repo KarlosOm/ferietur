@@ -1,19 +1,29 @@
 import type { Profile } from "./types";
 
-/**
- * Antall personer totalt. Den som er med i en annens følge er allerede talt hos den andre –
- * men et følge telles aldri som færre enn verten pluss dem som har meldt seg inn i det.
+/*
+ * Alle melder seg på selv, så hver påmeldt er én person.
+ * Den som reiser med noen velger den personen (party_of), og de vises som et par/følge.
  */
+
+/** Antall personer totalt: én per påmeldt. */
 export function countHeads(profiles: Profile[]): number {
-  const ids = new Set(profiles.map((p) => p.id));
-  return profiles.reduce((n, p) => (p.party_of && ids.has(p.party_of) ? n : n + partySize(p, profiles).total), 0);
+  return profiles.length;
 }
 
-/** Følget til `host` slik det telles: oppgitt antall, men minst verten pluss dem som har meldt seg inn (som voksne). */
-export function partySize(host: Profile, profiles: Profile[]): { adults: number; children: number; total: number } {
-  const joined = profiles.filter((m) => m.party_of === host.id).length;
-  const adults = Math.max(host.adults, 1 + joined); // de som logger inn er voksne
-  return { adults, children: host.children, total: adults + host.children };
+/** Hvem et følge samles rundt: den man har valgt, om vedkommende finnes – ellers en selv. */
+export function hostIdOf(p: Profile, profiles: Profile[]): string {
+  return p.party_of && profiles.some((h) => h.id === p.party_of && !h.party_of) ? p.party_of : p.id;
+}
+
+/** Påmeldte gruppert i par/følger, med den som meldte seg på først øverst i hver gruppe. */
+export function partyGroups(profiles: Profile[]): Profile[][] {
+  const groups = new Map<string, Profile[]>();
+  for (const p of profiles) {
+    const key = hostIdOf(p, profiles);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(p);
+  }
+  return [...groups.entries()].map(([key, list]) => [...list].sort((a, b) => (a.id === key ? -1 : b.id === key ? 1 : 0)));
 }
 
 /** Hvem man kan velge å reise sammen med: andre som har navn og selv ikke er med i et annet følge. */
@@ -21,12 +31,12 @@ export function partyHosts(profiles: Profile[], me: string): Profile[] {
   return profiles.filter((p) => p.id !== me && p.name.trim() && !p.party_of);
 }
 
-/** De som har sagt at de er med i følget til `hostId`. */
+/** De som har sagt at de reiser med `hostId`. */
 export function partyMembers(profiles: Profile[], hostId: string): Profile[] {
   return profiles.filter((p) => p.party_of === hostId);
 }
 
-export function describeParty(p: Pick<Profile, "adults" | "children">): string {
-  const a = `${p.adults} ${p.adults === 1 ? "voksen" : "voksne"}`;
-  return p.children > 0 ? `${a}, ${p.children} barn` : a;
+/** «Nora og Jonas», «Anna, Per og Kari» */
+export function joinNames(names: string[]): string {
+  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} og ${names[names.length - 1]}`;
 }
