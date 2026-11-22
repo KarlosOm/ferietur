@@ -10,7 +10,7 @@ import { UTKAST_HUS } from "./utkast";
 type Row = Record<string, any>;
 type Db = Record<string, Row[]>;
 
-const KEY = "italia-demo-v4";
+const KEY = "italia-demo-v5";
 const ME = "00000000-0000-4000-8000-000000000001";
 const ANNA = "00000000-0000-4000-8000-000000000002";
 const PER = "00000000-0000-4000-8000-000000000003";
@@ -46,7 +46,7 @@ function seed(): Db {
   const crit = ["Kort vei til stranden", "Badebasseng", "Lav pris", "Nok soverom og plass", "Nær by og restauranter", "Utsikt og uteområde"].map(
     (name, i) => ({ id: "c" + (i + 1), name, sort: i + 1 }),
   );
-  const h1 = "n-imk234", h2 = "n-isa127", h3 = "n-ill176";
+  const h1 = "n-itd016", h2 = "n-isa127", h3 = "n-ill176";
   return {
     profiles: [person(ME, "Demo", 2, 1), person(ANNA, "Anna", 2, 2), person(PER, "Per", 1, 0), person(NORA, "Nora", 2, 0), { ...person(JONAS, "Jonas", 0, 0), party_of: NORA }],
     invites: [
