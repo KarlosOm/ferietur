@@ -5,11 +5,12 @@
  */
 
 import { REAL_HOUSES } from "./real-houses";
+import { UTKAST_HUS } from "./utkast";
 
 type Row = Record<string, any>;
 type Db = Record<string, Row[]>;
 
-const KEY = "italia-demo-v3";
+const KEY = "italia-demo-v4";
 const ME = "00000000-0000-4000-8000-000000000001";
 const ANNA = "00000000-0000-4000-8000-000000000002";
 const PER = "00000000-0000-4000-8000-000000000003";
@@ -65,7 +66,11 @@ function seed(): Db {
       ...range(PER, 7, 5, 31, "kan"), ...range(PER, 6, 20, 30, "ikke"),
       ...range(NORA, 7, 8, 20, "helst"), ...range(NORA, 8, 1, 10, "kan"),
     ].filter((a, i, all) => all.findLastIndex((b) => b.user_id === a.user_id && b.day === a.day) === i),
-    houses: REAL_HOUSES.map((h, i) => ({ ...h, created_by: [ANNA, PER, NORA][i % 3], created_at: ago(72 - i * 7) })),
+    houses: [
+      ...REAL_HOUSES.map((h, i) => ({ ...h, created_by: [ANNA, PER, NORA][i % 3], created_at: ago(72 - i * 7) })),
+      // Husene gruppen har valgt ut (Utkast 1 og 2), foreslått av arrangøren
+      ...UTKAST_HUS.map((h, i) => ({ ...h, created_by: ME, created_at: ago(2 - i * 0.1) })),
+    ],
     house_ratings: [
       { user_id: ANNA, house_id: h1, stars: 5 }, { user_id: PER, house_id: h1, stars: 4 }, { user_id: NORA, house_id: h1, stars: 4 },
       { user_id: ANNA, house_id: h2, stars: 3 }, { user_id: PER, house_id: h2, stars: 5 },

@@ -76,7 +76,7 @@ Påminnelser sendes automatisk to dager før en frist til dem som ikke har svart
 1. Logg inn på siden med din egen e-post.
 2. Gå til **Arrangør** og sett perioden dere velger datoer innenfor.
 3. Inviter på én av to måter: trykk **Lag invitasjonslenke** og del lenken i f.eks. Messenger (hver person melder seg inn med egen e-post), eller legg inn e-postadressene til deltagerne selv. Slå av lenken når alle er inne.
-4. (Valgfritt) Legg inn de ti ferdig utvalgte husene: lim inn `supabase/seed-hus.sql` i SQL Editor og kjør den. Gjør dette etter at du selv har logget inn én gang.
+4. (Valgfritt) Legg inn de ti ferdig utvalgte husene: lim inn `supabase/seed-hus.sql` i SQL Editor og kjør den. Gjør dette etter at du selv har logget inn én gang. Husene gruppen har valgt ut (Utkast 1 og 2) ligger i `supabase/utkast-hus.sql` og legges inn på samme måte.
 5. Bruker du ikke invitasjonslenken, sender du dem adressen til nettsiden. De skriver inn e-posten sin, får en lenke, og er inne.
 
 Tips til deltagerne: åpne innloggingslenken i den vanlige nettleseren på mobilen (ikke inne i e-postappen) – da forblir de innlogget. Siden kan også legges på hjemskjermen.
