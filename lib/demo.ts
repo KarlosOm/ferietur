@@ -238,7 +238,23 @@ export function createDemoClient(): any {
       },
     },
     from: (table: string) => new Query(table),
-    async rpc(name: string) {
+    async rpc(name: string, args?: Record<string, unknown>) {
+      if (name === "set_party") {
+        // Som set_party i databasen: personen og de som reiser med vedkommende flyttes inn i følget.
+        const d = load();
+        const user = args?.p_user as string;
+        const party = (args?.p_party as string | null) ?? null;
+        if (!party) {
+          d.profiles = d.profiles.map((p) => (p.id === user ? { ...p, party_of: null } : p));
+        } else {
+          const target = d.profiles.find((p) => p.id === party);
+          if (!target || party === user) return { data: null, error: { message: "Fant ikke deltageren" } };
+          const host = target.party_of ?? target.id;
+          if (host !== user) d.profiles = d.profiles.map((p) => (p.id === user || p.party_of === user ? { ...p, party_of: host } : p));
+        }
+        changed("profiles");
+        return { data: null, error: null };
+      }
       if (name === "budget_range") {
         const b = load().budgets.map((x) => Number(x.max_per_person));
         const enough = b.length >= 3;

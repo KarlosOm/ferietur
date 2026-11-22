@@ -8,6 +8,7 @@ import { sendNotification } from "@/lib/notify";
 import { supabase } from "@/lib/supabase";
 import type { Criterion, House, Invite, InviteLink, Settings } from "@/lib/types";
 import { useRows } from "@/lib/useRows";
+import { joinNames, partyGroups } from "@/lib/party";
 
 export default function AdminPage() {
   const { isOrganizer, settings, profile, profiles } = useApp();
@@ -19,6 +20,8 @@ export default function AdminPage() {
   const [s, setS] = useState<Settings>(settings);
   const [email, setEmail] = useState("");
   const [criterion, setCriterion] = useState("");
+  const [pairA, setPairA] = useState("");
+  const [pairB, setPairB] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -106,6 +109,24 @@ export default function AdminPage() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setError("Kunne ikke kopiere – marker lenken og kopier den selv.");
+    }
+  }
+
+  // Koble to deltagere sammen som par (eller legg en til i et eksisterende følge).
+  async function pair(e: FormEvent) {
+    e.preventDefault();
+    if (!pairA || !pairB || pairA === pairB) return setError("Velg to forskjellige personer.");
+    const { error } = await supabase.rpc("set_party", { p_user: pairA, p_party: pairB });
+    if (fail(error)) {
+      setPairA("");
+      setPairB("");
+    }
+  }
+
+  async function split(group: { id: string }[]) {
+    for (const m of group.slice(1)) {
+      const { error } = await supabase.rpc("set_party", { p_user: m.id, p_party: null });
+      if (!fail(error)) return;
     }
   }
 
@@ -237,6 +258,47 @@ export default function AdminPage() {
           </section>
 
           <section className="card">
+            <h2 className="text-[22px]">Par og følger</h2>
+            <p className="mt-1 mb-3 text-sm text-muted">Koble sammen dem som reiser sammen, om de glemte å velge det selv.</p>
+            {(() => {
+              const named = profiles.filter((p) => p.name.trim());
+              const groups = partyGroups(named).filter((g) => g.length > 1);
+              return (
+                <>
+                  {groups.length > 0 && (
+                    <ul className="mb-4 space-y-2 text-sm">
+                      {groups.map((g) => (
+                        <li key={g[0].id} className="flex items-center justify-between gap-3 rounded-[14px] bg-terra/[0.06] px-3 py-2.5">
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <Avatars names={g.map((m) => m.name)} />
+                            <span className="truncate font-medium">{joinNames(g.map((m) => m.name))}</span>
+                          </span>
+                          <button className="btn btn-small shrink-0" onClick={() => split(g)}>Del opp</button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <form onSubmit={pair} className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto] sm:items-center">
+                    <select aria-label="Person" className="input" value={pairA} onChange={(e) => setPairA(e.target.value)}>
+                      <option value="">Velg person</option>
+                      {named.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                    <span className="text-center text-sm text-muted">reiser med</span>
+                    <select aria-label="Reiser med" className="input" value={pairB} onChange={(e) => setPairB(e.target.value)}>
+                      <option value="">Velg person</option>
+                      {named.filter((p) => p.id !== pairA).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                    <button className="btn btn-primary" disabled={!pairA || !pairB}>Koble sammen</button>
+                  </form>
+                  {named.length < profiles.length && (
+                    <p className="mt-2 text-xs text-muted">Deltagere som ikke har fullført påmeldingen (mangler navn) vises ikke her.</p>
+                  )}
+                </>
+              );
+            })()}
+          </section>
+
+          <section className="card">
             <h2 className="mb-2 text-[22px]">Kriterier for hus</h2>
             <ul className="mb-3 space-y-1 text-sm">
               {criteria.rows.map((c) => (
@@ -254,5 +316,17 @@ export default function AdminPage() {
         </div>
       </div>
     </>
+  );
+}
+
+function Avatars({ names }: { names: string[] }) {
+  return (
+    <span className="flex shrink-0 -space-x-2">
+      {names.map((n, i) => (
+        <span key={i} className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-[#5aa9ff] to-[#0071e3] text-[11px] font-semibold text-white ring-2 ring-[#f0f6fd]">
+          {n.trim().slice(0, 1).toUpperCase()}
+        </span>
+      ))}
+    </span>
   );
 }

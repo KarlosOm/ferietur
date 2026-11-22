@@ -128,25 +128,37 @@ export default function HomePage() {
           <section className="card">
             <h2 className="text-[22px]">Deltagere</h2>
             <p className="mt-1 mb-3 text-sm text-muted">{headcount} påmeldte</p>
-            <ul className="divide-y divide-line text-sm">
+            <ul className="-mx-2 space-y-1 text-sm">
               {partyGroups(profiles).map((group) => (
-                <li key={group[0].id} className="flex items-center justify-between gap-3 py-2.5">
+                <li
+                  key={group[0].id}
+                  className={`flex items-center justify-between gap-3 rounded-[14px] px-2 py-2 ${group.length > 1 ? "bg-terra/[0.06]" : ""}`}
+                >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <span className="flex shrink-0 -space-x-2">
                       {group.map((m) => (
                         <span
                           key={m.id}
-                          className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-[#a5a5ab] to-[#86868b] text-[11px] font-semibold text-white ring-2 ring-paper"
+                          className={`flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b text-[11px] font-semibold text-white ring-2 ${
+                            group.length > 1 ? "from-[#5aa9ff] to-[#0071e3] ring-[#f0f6fd]" : "from-[#a5a5ab] to-[#86868b] ring-paper"
+                          }`}
                         >
                           {nameOf(m.id).slice(0, 1).toUpperCase()}
                         </span>
                       ))}
                     </span>
-                    <span className="min-w-0">
+                    <span className={`min-w-0 ${group.length > 1 ? "font-medium" : ""}`}>
                       {joinNames(group.map((m) => nameOf(m.id) + (m.id === userId ? " (deg)" : "")))}
                     </span>
                   </span>
-                  {group.length > 1 && <span className="chip shrink-0">{group.length === 2 ? "Par" : `${group.length} sammen`}</span>}
+                  {group.length > 1 && (
+                    <span className="chip shrink-0 bg-terra/10 text-terra">
+                      <svg viewBox="0 0 16 16" aria-hidden className="h-3 w-3">
+                        <path d="M8 13.5S2.5 10.2 2.5 6.4A2.9 2.9 0 0 1 8 5a2.9 2.9 0 0 1 5.5 1.4c0 3.8-5.5 7.1-5.5 7.1Z" fill="currentColor" />
+                      </svg>
+                      {group.length === 2 ? "Par" : `${group.length} sammen`}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

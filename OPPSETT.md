@@ -15,14 +15,14 @@ npm run demo
 ## 1. Opprett databasen (Supabase)
 
 1. Gå til https://supabase.com, lag en konto og et nytt prosjekt. Velg en region i Europa.
-2. Åpne **SQL Editor**, lim inn hele innholdet i `supabase/migrations/0001_init.sql` og trykk **Run**. Gjør deretter det samme med `supabase/migrations/0002_invitasjonslenke.sql` og `supabase/migrations/0003_kart_og_folge.sql`.
+2. Åpne **SQL Editor**, lim inn hele innholdet i `supabase/migrations/0001_init.sql` og trykk **Run**. Gjør deretter det samme med `supabase/migrations/0002_invitasjonslenke.sql`, `supabase/migrations/0003_kart_og_folge.sql` og `supabase/migrations/0004_arrangor_parring.sql`.
 3. Gjør deg selv til arrangør. Kjør dette i SQL Editor, med din egen e-postadresse (små bokstaver):
 
    ```sql
    insert into invites (email, is_organizer) values ('din@epost.no', true);
    ```
 
-> **Har du allerede satt opp databasen?** Kjør bare `supabase/migrations/0003_kart_og_folge.sql` i SQL Editor. Den legger til kartposisjon for husene og muligheten til å være med i en annens følge, og plasserer de ti ferdig utvalgte husene på kartet. Uten den vil lagring av hus og profiler feile.
+> **Har du allerede satt opp databasen?** Kjør bare `supabase/migrations/0003_kart_og_folge.sql` i SQL Editor. Den legger til kartposisjon for husene og muligheten til å være med i en annens følge, og plasserer de ti ferdig utvalgte husene på kartet. Uten den vil lagring av hus og profiler feile. Kjør også `supabase/migrations/0004_arrangor_parring.sql`, som lar arrangøren koble deltagere sammen som par.
 
 ## 2. Koble nettsiden til databasen
 
