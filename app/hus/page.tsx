@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/AppContext";
 import CommentThread from "@/components/CommentThread";
 import { Empty, ErrorNote, PageTitle, Stars, kr } from "@/components/ui";
@@ -21,12 +21,15 @@ const HouseMap = dynamic(() => import("@/components/HouseMap"), {
 
 type Sort = "stjerner" | "score" | "pris" | "nyeste";
 
+/** Prisen per person regnes alltid for hele gruppen på 8, uansett hvor mange som har registrert seg. */
+const GROUP_SIZE = 8;
+
 function safeUrl(url: string | null): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
 }
 
 export default function HusPage() {
-  const { userId, settings, headcount, profiles, isOrganizer, nameOf } = useApp();
+  const { userId, settings, profiles, isOrganizer, nameOf } = useApp();
   const houses = useRows<House>("houses", "created_at", false);
   const ratings = useRows<Rating>("house_ratings");
   const criteria = useRows<Criterion>("criteria", "sort");
@@ -41,6 +44,22 @@ export default function HusPage() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [looked, setLooked] = useState<Record<string, { lat: number; lng: number } | null>>({});
   const locked = settings.houses_locked;
+  // Husker hvor langt ned i listen man var, så «Alle hus» tar en tilbake dit.
+  const listScroll = useRef<number | null>(null);
+
+  function open(id: string) {
+    listScroll.current = window.scrollY;
+    setSelected(id);
+  }
+
+  // Et hus åpnes alltid øverst (med bildet); tilbake til listen gir samme posisjon som før.
+  useLayoutEffect(() => {
+    if (selected) window.scrollTo({ top: 0, behavior: "instant" });
+    else if (listScroll.current != null) {
+      window.scrollTo({ top: listScroll.current, behavior: "instant" });
+      listScroll.current = null;
+    }
+  }, [selected]);
 
   // Hus uten koordinater (lagt inn før kartet fantes): slå opp stedsnavnet og lagre det om man kan.
   useEffect(() => {
@@ -76,7 +95,7 @@ export default function HusPage() {
         mine: rs.find((r) => r.user_id === userId)?.stars ?? 0,
         score: groupScore(h.id, avgW, scores.rows),
         comments: comments.rows.filter((c) => c.house_id === h.id).length,
-        perPerson: h.price_week != null && headcount > 0 ? h.price_week / headcount : null,
+        perPerson: h.price_week != null ? h.price_week / GROUP_SIZE : null,
       };
     });
     items.sort((a, b) => {
@@ -86,7 +105,7 @@ export default function HusPage() {
       return b.house.created_at.localeCompare(a.house.created_at);
     });
     return items;
-  }, [houses.rows, ratings.rows, scores.rows, comments.rows, avgW, userId, headcount, sort]);
+  }, [houses.rows, ratings.rows, scores.rows, comments.rows, avgW, userId, sort]);
 
   const coords = (h: House) => (h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : (looked[h.id] ?? null));
   const pins: MapHouse[] = list.flatMap((item, i) => {
@@ -170,10 +189,18 @@ export default function HusPage() {
     return (
       <>
         <button className="btn btn-small mb-5" onClick={() => setSelected(null)}>← Alle hus</button>
-        <div className="card overflow-hidden p-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {img && <img src={img} alt="" referrerPolicy="no-referrer" className="h-64 w-full object-cover md:h-96" />}
-          <div className="p-5 md:p-8">
+        {/* Mobil: bilde, tekst, kart under hverandre. PC: bilde og kart side om side over teksten. */}
+        <div className="grid md:grid-cols-2 md:gap-4">
+          {img && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={img} alt="" referrerPolicy="no-referrer" className="h-64 w-full rounded-t-md object-cover md:h-[440px] md:rounded-md" />
+          )}
+          {pin && (
+            <div className={`order-3 mt-4 md:order-none md:mt-0 ${img ? "" : "md:col-span-2"}`}>
+              <HouseMap houses={[pin]} activeId={h.id} className="h-[260px] md:h-[440px]" />
+            </div>
+          )}
+          <div className={`card order-2 p-5 md:order-none md:col-span-2 md:mt-4 md:rounded-md md:p-8 ${img ? "rounded-t-none" : ""}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 {settings.chosen_house === h.id && <span className="chip mb-2 bg-olive text-white">Endelig valg</span>}
@@ -197,12 +224,6 @@ export default function HusPage() {
             )}
           </div>
         </div>
-
-        {pin && (
-          <div className="mt-4">
-            <HouseMap houses={[pin]} activeId={h.id} className="h-[260px] md:h-[320px]" />
-          </div>
-        )}
 
         <ErrorNote message={error} />
 
@@ -279,7 +300,7 @@ export default function HusPage() {
 
       {list.length > 0 && (
         <section className="mb-8">
-          <HouseMap houses={pins} activeId={hovered} onSelect={setSelected} />
+          <HouseMap houses={pins} activeId={hovered} onSelect={open} />
           <p className="mt-2 text-xs text-muted">
             Tallene på kartet hører til husene under. Trykk på en nål for å se hvem som foreslo huset.
             {offMap.length > 0 && <> Ikke på kartet ennå: {offMap.map((i) => i.house.name).join(", ")}.</>}
@@ -312,7 +333,7 @@ export default function HusPage() {
               onMouseEnter={() => setHovered(h.id)}
               onMouseLeave={() => setHovered(null)}
             >
-              <button onClick={() => setSelected(h.id)} className="pressable text-left">
+              <button onClick={() => open(h.id)} className="pressable text-left">
                 <div className="relative overflow-hidden">
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -380,7 +401,7 @@ function Facts({ item, budgetMin, compact }: { item: Item; budgetMin: number | n
   return (
     <div className={`flex flex-wrap gap-1.5 ${compact ? "mt-3 mb-4" : "mt-5"}`}>
       {h.price_week != null && <span className="chip">{kr(h.price_week)} / uke</span>}
-      {item.perPerson != null && <span className="chip">≈ {kr(item.perPerson)} per person</span>}
+      {item.perPerson != null && <span className="chip">= {kr(item.perPerson)} per person (med {GROUP_SIZE} stk)</span>}
       {h.beds != null && <span className="chip">{h.beds} soveplasser</span>}
       {h.bedrooms != null && <span className="chip">{h.bedrooms} soverom</span>}
       {h.beach_m != null && <span className="chip">{h.beach_m >= 1000 ? (h.beach_m / 1000).toLocaleString("nb-NO") + " km" : h.beach_m + " m"} til strand</span>}
