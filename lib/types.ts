@@ -38,6 +38,8 @@ export type House = {
   image_url: string | null;
   /** Flere bilder fra annonsen (det første brukes som hovedbilde). */
   images?: string[] | null;
+  /** Husnummer, som i presentasjonen. Bestemmer standard sortering. */
+  number?: number | null;
   /** Arkiverte hus skjules av databasen (RLS), men stemmer og kommentarer beholdes. */
   archived?: boolean;
   location: string | null;
