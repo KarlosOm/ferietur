@@ -60,8 +60,8 @@ export default function HouseMap({
       leaflet.current = L;
       if (cancelled || !el.current) return;
       if (!map.current) {
-        // På mobil: ikke ta over én-finger-sveip (siden skal kunne rulles forbi kartet), unntatt når man plasserer en nål.
-        map.current = L.map(el.current, { scrollWheelZoom: false, dragging: !L.Browser.mobile || Boolean(pick.current), zoomControl: true, attributionControl: true }).setView(ITALY, 5);
+        // Rullehjulet zoomer i kartet. På mobil: ikke ta over én-finger-sveip (siden skal kunne rulles forbi kartet), unntatt når man plasserer en nål.
+        map.current = L.map(el.current, { scrollWheelZoom: true, dragging: !L.Browser.mobile || Boolean(pick.current), zoomControl: true, attributionControl: true }).setView(ITALY, 5);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
