@@ -20,7 +20,7 @@ const HouseMap = dynamic(() => import("@/components/HouseMap"), {
   loading: () => <div className="h-[380px] animate-pulse rounded-md bg-black/[0.04] md:h-[460px]" />,
 });
 
-type Sort = "stjerner" | "score" | "pris" | "nyeste";
+type Sort = "nummer" | "stjerner" | "score" | "pris" | "nyeste";
 
 /** Prisen per person regnes alltid for hele gruppen på 8, uansett hvor mange som har registrert seg. */
 const GROUP_SIZE = 8;
@@ -45,7 +45,7 @@ export default function HusPage() {
   const scores = useRows<CriterionScore>("house_criteria_scores");
   const comments = useRows<Comment>("comments");
   const [budgetMin, setBudgetMin] = useState<number | null>(null);
-  const [sort, setSort] = useState<Sort>("stjerner");
+  const [sort, setSort] = useState<Sort>("nummer");
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<House | "new" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -94,10 +94,18 @@ export default function HusPage() {
   const avgW = useMemo(() => averageWeights(criteria.rows, weights.rows), [criteria.rows, weights.rows]);
 
   const list = useMemo(() => {
+    // Husnummeret følger presentasjonen. Hus uten nummer får de neste ledige, i rekkefølgen de ble lagt inn.
+    let next = Math.max(0, ...houses.rows.map((h) => h.number ?? 0));
+    const numbers = new Map(
+      [...houses.rows]
+        .sort((a, b) => a.created_at.localeCompare(b.created_at))
+        .map((h) => [h.id, h.number ?? ++next]),
+    );
     const items = houses.rows.map((h) => {
       const rs = ratings.rows.filter((r) => r.house_id === h.id);
       return {
         house: h,
+        num: numbers.get(h.id) ?? 0,
         avg: rs.length ? rs.reduce((s, r) => s + r.stars, 0) / rs.length : 0,
         votes: rs.length,
         mine: rs.find((r) => r.user_id === userId)?.stars ?? 0,
@@ -107,6 +115,7 @@ export default function HusPage() {
       };
     });
     items.sort((a, b) => {
+      if (sort === "nummer") return a.num - b.num;
       if (sort === "stjerner") return b.avg - a.avg || b.votes - a.votes;
       if (sort === "score") return (b.score ?? -1) - (a.score ?? -1);
       if (sort === "pris") return (a.house.price_week ?? Infinity) - (b.house.price_week ?? Infinity);
@@ -116,12 +125,12 @@ export default function HusPage() {
   }, [houses.rows, ratings.rows, scores.rows, comments.rows, avgW, userId, sort]);
 
   const coords = (h: House) => (h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : (looked[h.id] ?? null));
-  const pins: MapHouse[] = list.flatMap((item, i) => {
+  const pins: MapHouse[] = list.flatMap((item) => {
     const c = coords(item.house);
     return c
       ? [{
           id: item.house.id,
-          n: i + 1,
+          n: item.num,
           name: item.house.name,
           location: item.house.location,
           lat: c.lat,
@@ -213,7 +222,7 @@ export default function HusPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 {settings.chosen_house === h.id && <span className="chip mb-2 bg-olive text-white">Endelig valg</span>}
-                <p className="eyebrow">{h.location || "Sted ikke oppgitt"}</p>
+                <p className="eyebrow">Hus {current.num} · {h.location || "Sted ikke oppgitt"}</p>
                 <h1 className="mt-1 text-[32px] leading-tight md:text-[44px]">{h.name}</h1>
                 <Proposer name={nameOf(h.created_by)} when={h.created_at} />
               </div>
@@ -328,6 +337,7 @@ export default function HusPage() {
         <label className="mb-4 flex items-center gap-3 text-sm text-muted">
           <span className="label mb-0">Sorter etter</span>
           <select className="input w-auto py-1.5" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <option value="nummer">Husnummer</option>
             <option value="stjerner">Flest stjerner</option>
             <option value="score">Gruppescore</option>
             <option value="pris">Lavest pris</option>
@@ -339,7 +349,7 @@ export default function HusPage() {
       {!houses.loading && list.length === 0 && <Empty>Ingen hus er foreslått ennå. Fant du et fint sted? Legg det inn!</Empty>}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        {list.map((item, i) => {
+        {list.map((item) => {
           const h = item.house;
           const img = houseImages(h)[0] ?? null;
           return (
@@ -358,7 +368,7 @@ export default function HusPage() {
                     <div className="flex h-48 items-center justify-center bg-gradient-to-br from-[#ffe7d1] to-[#d9ecff] text-[28px] font-semibold tracking-[-0.03em] text-ink/40">Villa</div>
                   )}
                   <span className={`absolute top-3 left-3 flex h-8 w-8 items-center justify-center glass rounded-full text-[13px] font-semibold ${settings.chosen_house === h.id ? "text-olive" : "text-ink"}`}>
-                    {i + 1}
+                    {item.num}
                   </span>
                 </div>
                 <div className="px-5 pt-4">
