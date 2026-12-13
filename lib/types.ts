@@ -36,6 +36,10 @@ export type House = {
   name: string;
   url: string | null;
   image_url: string | null;
+  /** Flere bilder fra annonsen (det første brukes som hovedbilde). */
+  images?: string[] | null;
+  /** Arkiverte hus skjules av databasen (RLS), men stemmer og kommentarer beholdes. */
+  archived?: boolean;
   location: string | null;
   price_week: number | null;
   beds: number | null;

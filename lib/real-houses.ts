@@ -10,6 +10,7 @@ export const REAL_HOUSES = [
     "name": "Steinhus med havutsikt – Borgio Verezzi ved Finale Ligure",
     "url": "https://www.novasol.no/feriehus/finale-ligure-ill176?adult=8&child=0&pets=0&nights=7&start=10-07-2027",
     "image_url": "https://image.novasol.com/pic/600/ill/ill176_pool_01.jpg",
+    "images": ["https://image.novasol.com/pic/1024/ill/ill176_pool_01.jpg", "https://image.novasol.com/pic/1024/ill/ill176_pool_02.jpg", "https://image.novasol.com/pic/1024/ill/ill176_outdoor_01.jpg", "https://image.novasol.com/pic/1024/ill/ill176_view_01.jpg", "https://image.novasol.com/pic/1024/ill/ill176_outdoor_05.jpg", "https://image.novasol.com/pic/1024/ill/ill176_outdoor_08.jpg", "https://image.novasol.com/pic/1024/ill/ill176_outdoor_03.jpg", "https://image.novasol.com/pic/1024/ill/ill176_living_01.jpg", "https://image.novasol.com/pic/1024/ill/ill176_living_03.jpg", "https://image.novasol.com/pic/1024/ill/ill176_kitchen_01.jpg", "https://image.novasol.com/pic/1024/ill/ill176_living_04.jpg", "https://image.novasol.com/pic/1024/ill/ill176_bed_01.jpg", "https://image.novasol.com/pic/1024/ill/ill176_bed_04.jpg", "https://image.novasol.com/pic/1024/ill/ill176_bath_01.jpg", "https://image.novasol.com/pic/1024/ill/ill176_view_02.jpg"],
     "location": "Borgio Verezzi, Liguria",
     "price_week": 33352,
     "beds": 8,
