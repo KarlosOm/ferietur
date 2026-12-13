@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/AppContext";
 import CommentThread from "@/components/CommentThread";
+import Gallery from "@/components/Gallery";
 import { Empty, ErrorNote, PageTitle, Stars, kr } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
 import { geocode } from "@/lib/geocode";
@@ -26,6 +27,13 @@ const GROUP_SIZE = 8;
 
 function safeUrl(url: string | null): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
+}
+
+/** Alle bildene til et hus: galleriet om det finnes, ellers det ene bildet. */
+function houseImages(h: House): string[] {
+  const list = (h.images ?? []).map(safeUrl).filter((u): u is string => !!u);
+  const main = safeUrl(h.image_url);
+  return list.length ? list : main ? [main] : [];
 }
 
 export default function HusPage() {
@@ -183,7 +191,8 @@ export default function HusPage() {
   if (current) {
     const h = current.house;
     const link = safeUrl(h.url);
-    const img = safeUrl(h.image_url);
+    const gallery = houseImages(h);
+    const img = gallery[0] ?? null;
     const canEdit = h.created_by === userId || isOrganizer;
     const pin = pins.find((p) => p.id === h.id);
     return (
@@ -224,6 +233,13 @@ export default function HusPage() {
             )}
           </div>
         </div>
+
+        {gallery.length > 1 && (
+          <div className="card mt-4">
+            <h2 className="mb-3 text-[22px]">Bilder <span className="text-base font-normal text-muted">· {gallery.length}</span></h2>
+            <Gallery images={gallery} name={h.name} />
+          </div>
+        )}
 
         <ErrorNote message={error} />
 
@@ -325,7 +341,7 @@ export default function HusPage() {
       <div className="grid gap-5 sm:grid-cols-2">
         {list.map((item, i) => {
           const h = item.house;
-          const img = safeUrl(h.image_url);
+          const img = houseImages(h)[0] ?? null;
           return (
             <article
               key={h.id}
@@ -423,6 +439,7 @@ function HouseForm({ house, onClose }: { house: House | null; onClose: (saved: b
     name: house?.name ?? "",
     url: house?.url ?? "",
     image_url: house?.image_url ?? "",
+    images: (house?.images ?? []).join("\n"),
     location: house?.location ?? "",
     price_week: house?.price_week?.toString() ?? "",
     beds: house?.beds?.toString() ?? "",
@@ -497,6 +514,8 @@ function HouseForm({ house, onClose }: { house: House | null; onClose: (saved: b
     for (const [label, v] of [["Lenke", f.url], ["Bilde-lenke", f.image_url]] as const) {
       if (v.trim() && !safeUrl(v.trim())) return setError(`${label} må starte med http:// eller https://`);
     }
+    const images = f.images.split(/\s+/).filter(Boolean);
+    if (images.some((u) => !safeUrl(u))) return setError("Alle bildelenkene må starte med http:// eller https://");
     for (const [label, v] of [["Pris", f.price_week], ["Avstand til strand", f.beach_m], ["Soveplasser", f.beds], ["Soverom", f.bedrooms]] as const) {
       const n = num(v);
       if (n != null && (!Number.isFinite(n) || n < 0)) return setError(`${label} må være et tall.`);
@@ -511,7 +530,8 @@ function HouseForm({ house, onClose }: { house: House | null; onClose: (saved: b
     const row = {
       name: f.name.trim(),
       url: text(f.url),
-      image_url: text(f.image_url),
+      image_url: text(f.image_url) ?? images[0] ?? null,
+      images,
       location: text(f.location),
       price_week: num(f.price_week),
       beds: round(num(f.beds)),
@@ -574,6 +594,11 @@ function HouseForm({ house, onClose }: { house: House | null; onClose: (saved: b
         // eslint-disable-next-line @next/next/no-img-element
         <img src={f.image_url.trim()} alt="Forhåndsvisning av bildet" referrerPolicy="no-referrer" className="h-44 w-full rounded-sm object-cover" />
       )}
+      <div>
+        <label className="label" htmlFor="images">Flere bilder (én lenke per linje, valgfritt)</label>
+        <textarea id="images" rows={3} className="input" value={f.images} onChange={(e) => setF({ ...f, images: e.target.value })} placeholder="https://…" />
+        <p className="mt-1 text-xs text-muted">Vises som bildegalleri på husets side. Det første bildet brukes som hovedbilde.</p>
+      </div>
       <div className="grid grid-cols-2 gap-3">
         {field("price_week", "Pris per uke (kr)", { inputMode: "decimal" })}
         {field("beach_m", "Til strand (meter)", { inputMode: "numeric" })}
